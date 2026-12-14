@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Johnny Cake Park Registration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a scoreboard-style header over a step-by-step form, with a running fee summary like a box score beside it. */
+:root{
+  --ink:#14213a; --paper:#f4f6f9; --card:#ffffff; --line:#d5dbe5; --muted:#5a6578;
+  --accent:#f2b705; --accent-ink:#14213a; --field:#2e7d4f; --bad:#b3261e; --chip:#e8edf5;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Source Sans 3","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ink:#e7ecf4; --paper:#0e1522; --card:#162033; --line:#2c3a52; --muted:#9aa7bd;
+    --accent:#f5c431; --accent-ink:#14213a; --field:#5cc28a; --bad:#ff8a80; --chip:#1f2b42; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#e7ecf4; --paper:#0e1522; --card:#162033; --line:#2c3a52; --muted:#9aa7bd;
+  --accent:#f5c431; --accent-ink:#14213a; --field:#5cc28a; --bad:#ff8a80; --chip:#1f2b42; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:var(--display);letter-spacing:.02em;text-wrap:balance;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header.board{background:#14213a;color:#fff;padding:20px 0 0}
+header.board .wrap{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-family:var(--display);color:#f2b705;text-transform:uppercase;letter-spacing:.12em;font-size:14px}
+header.board h1{font-size:clamp(28px,6vw,40px);text-transform:uppercase}
+header.board p{margin:0;color:#c7d0de}
+.tabs{display:flex;gap:4px;margin-top:14px}
+.tab{font:inherit;font-weight:700;border:0;background:transparent;color:#c7d0de;padding:10px 14px;border-radius:8px 8px 0 0;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--paper);color:var(--ink)}
+.tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.demo{background:var(--chip);border:1px dashed var(--line);border-radius:10px;padding:10px 14px;margin:18px 0;font-size:15px;color:var(--muted)}
+.demo strong{color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start;padding-bottom:40px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;padding:0;list-style:none}
+.steps li{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--muted)}
+.steps li.on{background:var(--accent);color:var(--accent-ink)}
+.steps li.done{background:var(--field);color:#fff}
+h2{font-size:26px;text-transform:uppercase;margin-bottom:4px}
+.lede{color:var(--muted);margin:0 0 16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row.three{grid-template-columns:1fr 1fr 1fr}
+@media (max-width:520px){.row,.row.three{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+label{font-weight:600;font-size:14px}
+.opt{font-weight:400;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
+textarea{min-height:70px;resize:vertical}
+.err{color:var(--bad);font-size:13px;min-height:0}
+.invalid{border-color:var(--bad)}
+.player{border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:10px;padding:14px;margin-bottom:14px}
+.player-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.player-head h3{font-size:20px;text-transform:uppercase}
+.hint{font-size:13px;color:var(--muted)}
+.divs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:4px}
+.div-opt{position:relative}
+.div-opt input{position:absolute;opacity:0;width:1px;height:1px}
+.div-opt span{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;background:var(--paper)}
+.div-opt span b{font-family:var(--display);font-size:18px;letter-spacing:.02em}
+.div-opt span small{color:var(--muted);font-variant-numeric:tabular-nums}
+.div-opt input:checked + span{border-color:var(--field);box-shadow:inset 0 0 0 2px var(--field)}
+.div-opt input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
+.div-opt input:disabled + span{opacity:.4;cursor:not-allowed}
+.btns{display:flex;justify-content:space-between;gap:10px;margin-top:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.btn{font-weight:700;border-radius:8px;padding:10px 18px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.link{border:0;background:none;color:var(--muted);text-decoration:underline;padding:4px}
+.waiver{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.waiver h3{font-size:18px;text-transform:uppercase}
+.waiver p{margin:6px 0;font-size:14px;color:var(--muted)}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:600}
+.check input{width:20px;height:20px;margin-top:2px;flex:none}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--chip);color:var(--muted);margin-left:6px;vertical-align:middle}
+.summary h2{font-size:22px}
+.line{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;font-size:15px}
+.line.total{border-bottom:0;font-weight:700;font-size:20px;padding-top:10px}
+.line .dim{color:var(--muted)}
+.empty{color:var(--muted);font-size:14px}
+.pay{display:grid;gap:8px;margin:10px 0 14px}
+.pay label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:400;cursor:pointer}
+.pay label b{display:block}
+.pay input{width:18px;height:18px;margin-top:3px;flex:none}
+.done-card{text-align:center;padding:30px 20px}
+.done-card .conf{font-family:var(--display);font-size:34px;letter-spacing:.06em;color:var(--field)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tablebox{overflow-x:auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:14px 0 20px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tile b{font-family:var(--display);font-size:30px;display:block;line-height:1;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--muted)}
+.pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill.paid{background:var(--field);color:#fff}
+.pill.due{background:var(--accent);color:var(--accent-ink)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.filters .f{margin:0;min-width:180px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.btn,.div-opt span{transition:background .15s,border-color .15s}}
+
+.prog{margin-top:10px}
+.prog h4{font-family:var(--display);font-size:17px;text-transform:uppercase;letter-spacing:.03em;margin:0 0 2px}
+.closed{font-size:13px;color:var(--muted);font-style:italic}
+.sporttag{font-size:12px;font-weight:700;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="board">
+  <div class="wrap">
+    <div class="eyebrow">Mansfield Youth Athletics · Mansfield, AR</div>
+    <h1 id="hdr-title">Registration</h1>
+    <p id="hdr-sub"></p>
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" id="tab-parent" aria-selected="true" aria-controls="view-parent">Parent sign-up</button>
+      <button class="tab" role="tab" id="tab-board" aria-selected="false" aria-controls="view-board">Board view</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="demo" id="demo-banner"><strong>Draft for board review.</strong> An example family is filled in so you can click straight through. Nothing is saved and no card is charged. The waiver wording is a placeholder.</div>
+
+  <div class="card" id="closed-card" hidden style="margin:18px 0 40px">
+    <h2 id="closed-title">Sign-ups are closed</h2>
+    <p class="lede" id="closed-msg"></p>
+    <p><a class="btn primary" id="closed-remind" href="#" target="_top">Get an email when sign-ups open</a></p>
+  </div>
+
+  <section id="view-parent" role="tabpanel" aria-labelledby="tab-parent">
+    <div class="grid">
+      <div class="card">
+        <ol class="steps" id="steps"></ol>
+        <form id="form" novalidate>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+
+          <div class="step" data-step="0">
+            <h2>Parent or guardian</h2>
+            <p class="lede">We use this to send schedules, team assignments and rainouts.</p>
+            <div class="row">
+              <div class="f"><label for="g-first">First name</label><input id="g-first" data-req autocomplete="given-name"><div class="err"></div></div>
+              <div class="f"><label for="g-last">Last name</label><input id="g-last" data-req autocomplete="family-name"><div class="err"></div></div>
+            </div>
+            <div class="row">
+              <div class="f"><label for="g-email">Email</label><input id="g-email" type="email" data-req autocomplete="email"><div class="err"></div></div>
+              <div class="f"><label for="g-phone">Cell phone</label><input id="g-phone" type="tel" data-req autocomplete="tel"><div class="err"></div></div>
+            </div>
+            <div class="f"><label for="g-addr">Street address</label><input id="g-addr" data-req autocomplete="street-address"><div class="err"></div></div>
+            <div class="row three">
+              <div class="f"><label for="g-city">City</label><input id="g-city" data-req><div class="err"></div></div>
+              <div class="f"><label for="g-state">State</label><input id="g-state" data-req><div class="err"></div></div>
+              <div class="f"><label for="g-zip">ZIP</label><input id="g-zip" data-req inputmode="numeric"><div class="err"></div></div>
+            </div>
+            <div class="f"><label for="g2-name">Second parent or guardian <span class="opt">(optional)</span></label><input id="g2-name" placeholder="Name and cell phone"></div>
+            <div class="f"><label class="check"><input type="checkbox" id="g-volunteer"> I'm interested in coaching or volunteering this season</label></div>
+          </div>
+
+          <div class="step" data-step="1" hidden>
+            <h2>Players</h2>
+            <p class="lede" id="players-lede"></p>
+            <div id="players"></div>
+            <button type="button" class="btn" id="add-player">+ Add another child</button>
+            <div class="err" id="players-err"></div>
+          </div>
+
+          <div class="step" data-step="2" hidden>
+            <h2>Emergency and medical</h2>
+            <p class="lede">Coaches carry this on game days. It is shared only with your child's coaches and park safety staff.</p>
+            <div class="row">
+              <div class="f"><label for="e-name">Emergency contact (not a parent above)</label><input id="e-name" data-req><div class="err"></div></div>
+              <div class="f"><label for="e-phone">Their phone</label><input id="e-phone" type="tel" data-req><div class="err"></div></div>
+            </div>
+            <div class="f"><label for="e-rel">Relationship to player</label><input id="e-rel" data-req><div class="err"></div></div>
+            <div class="row">
+              <div class="f"><label for="m-doc">Family doctor <span class="opt">(optional)</span></label><input id="m-doc"></div>
+              <div class="f"><label for="m-ins">Health insurance provider <span class="opt">(optional)</span></label><input id="m-ins"></div>
+            </div>
+            <div class="f"><label for="m-notes">Allergies, medical conditions or medications coaches should know about <span class="opt">(list per child, or "None")</span></label><textarea id="m-notes" data-req></textarea><div class="err"></div></div>
+          </div>
+
+          <div class="step" data-step="3" hidden>
+            <h2>Waivers</h2>
+            <p class="lede">Placeholder wording. The Foundation's attorney or insurer should supply the final text.</p>
+            <div class="waiver">
+              <h3>Release of liability <span class="tag">Required</span></h3>
+              <p>I understand that youth <span id="w-sports"></span> involve risk of injury. On behalf of my child(ren), I release Johnny Cake Park Foundation, its volunteers and the City of Mansfield from claims arising from participation, to the extent allowed by law.</p>
+              <label class="check"><input type="checkbox" id="w-liability" data-req-check> I agree</label><div class="err"></div>
+            </div>
+            <div class="waiver">
+              <h3>Medical treatment authorization <span class="tag">Required</span></h3>
+              <p>If I cannot be reached, I authorize coaches and park staff to seek emergency medical care for my child.</p>
+              <label class="check"><input type="checkbox" id="w-medical" data-req-check> I agree</label><div class="err"></div>
+            </div>
+            <div class="waiver">
+              <h3>Concussion and sudden cardiac arrest information <span class="tag">Required</span></h3>
+              <p>I have read the concussion and cardiac arrest information sheet and reviewed it with my child. A player with a suspected concussion sits out until cleared in writing.</p>
+              <label class="check"><input type="checkbox" id="w-concussion" data-req-check> I have read and understand it</label><div class="err"></div>
+            </div>
+            <div class="waiver">
+              <h3>Photo release <span class="tag">Optional</span></h3>
+              <p>Team and action photos may appear on the park's Facebook page and website.</p>
+              <label class="check"><input type="checkbox" id="w-photo"> Yes, photos of my child may be used</label>
+            </div>
+            <div class="row">
+              <div class="f"><label for="w-sign">Type your full name to sign</label><input id="w-sign" data-req><div class="err"></div></div>
+              <div class="f"><label for="w-date">Date</label><input id="w-date" readonly></div>
+            </div>
+          </div>
+
+          <div class="step" data-step="4" hidden>
+            <h2>Review and pay</h2>
+            <p class="lede">Check each child's divisions, then choose how you'll pay.</p>
+            <div id="review"></div>
+            <div class="pay" role="radiogroup" aria-label="Payment method">
+              <label><input type="radio" name="pay" value="card" checked><span><b>Pay online now</b><span class="hint">After you register, you'll pay through Square's secure checkout: card, Apple Pay or Google Pay. The Foundation never sees card numbers.</span></span></label>
+              <label><input type="radio" name="pay" value="inperson"><span><b>Pay cash or check in person</b><span class="hint">Pay at one of the in-person sign-up events. Your spot is held until the posted deadline.</span></span></label>
+            </div>
+            <div class="err" id="submit-err"></div>
+          </div>
+
+          <div class="btns" id="nav">
+            <button type="button" class="btn" id="back">Back</button>
+            <button type="submit" class="btn primary" id="next">Continue</button>
+          </div>
+        </form>
+
+        <div class="done-card" id="done" hidden>
+          <h2>You're registered</h2>
+          <p class="lede">Confirmation number</p>
+          <div class="conf" id="conf-no"></div>
+          <p id="done-msg"></p>
+          <p id="pay-wait" class="hint" hidden>Getting your secure checkout ready…</p>
+          <p><a class="btn primary" id="pay-link" href="#" target="_blank" rel="noopener" hidden>Pay now</a>
+             <button type="button" class="btn" id="pay-retry" hidden>Try checkout again</button></p>
+          <p class="hint" id="done-hint"></p>
+          <div class="btns" style="justify-content:center">
+            <button type="button" class="btn" id="see-board">See it in the board view</button>
+            <button type="button" class="btn" id="restart">Start another registration</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="card summary" aria-live="polite">
+        <h2>Fees</h2>
+        <p class="hint" style="margin:0 0 8px" id="fee-hint"></p>
+        <div id="fee-lines"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="view-board" role="tabpanel" aria-labelledby="tab-board" hidden>
+    <h2 style="margin-top:4px">Registrations</h2>
+    <p class="lede">Preview of the Google Sheets. Sample data, plus anything you submit on the parent side in this session. Each sport's Sheet repeats the family, emergency and medical information on every row.</p>
+    <div class="filters" style="margin-top:12px">
+      <div class="f"><label for="flt-sheet">Sheet</label><select id="flt-sheet">
+        <option value="">Master (all sports)</option>
+        <option value="baseball">Baseball &amp; Softball</option>
+        <option value="basketball">Basketball</option>
+      </select></div>
+      <div class="f"><label for="flt-div">Division</label><select id="flt-div"></select></div>
+      <div class="f"><label for="flt-pay">Payment</label><select id="flt-pay"><option value="">All</option><option value="paid">Paid</option><option value="due">Balance due</option></select></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="card">
+      <div class="tablebox">
+        <table>
+          <thead><tr><th>Player</th><th>Division</th><th>Age / grade</th><th>Shirt</th><th>Parent</th><th>Phone</th><th>Emergency contact</th><th>Medical</th><th>Payment</th></tr></thead>
+          <tbody id="roster"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  // ======== SETTINGS ========
+  // Paste the Google Apps Script web app URL here when the page goes live. Empty = demo mode.
+  const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbzqvJne-Gt9oL3awRZg3WJlkJE-VkO87d_og6js3pZ1fbHVHtCUL6D7IEqcBqVDWKEVhA/exec";
+  // Which form this copy of the page is: "baseball" or "basketball".
+  // (To preview the other one here, add #basketball or #baseball to the end of the address.)
+  const FORM_SPORT = "basketball";
+  // Age cutoff and season roll over by themselves each year:
+  // age-based divisions use the most recent August 31; the season year follows today's date.
+  const SIBLING_DISCOUNT = 10;               // off each additional child
+  // Reminder sign-up page, linked from the "closed" message.
+  const REMINDER_URL = "https://reminders.playmansfield.com";
+  // When each form is open, in Central time no matter where the visitor is.
+  //   Baseball & Softball: 12:00 AM Jan 1 until 12:30 AM on the Monday after the
+  //   second-to-last Sunday in February.
+  //   Basketball: 12:00 AM Sept 1 until 12:30 AM on the second-to-last Monday in October
+  //   (two weeks before the first Monday in November).
+  const WINDOWS = {
+    baseball:   y => ({ opens: central(y,0,1), closes: central(y,1,secondToLastSundayOfFeb(y)+1,0,30) }),
+    basketball: y => ({ opens: central(y,8,1), closes: central(y,9,secondToLastMondayOfOct(y),0,30) })
+  };
+  function secondToLastSundayOfFeb(y){              // day of the month
+    const last = new Date(Date.UTC(y,2,0));          // last day of February
+    return last.getUTCDate() - last.getUTCDay() - 7;
+  }
+  function secondToLastMondayOfOct(y){              // day of the month
+    const last = new Date(Date.UTC(y,9,31));
+    return 31 - ((last.getUTCDay()+6)%7) - 7;
+  }
+  const TZ = "America/Chicago";
+  function central(y,m,d,h=0,mi=0){                 // a Central-time clock reading as an exact moment
+    const guess = Date.UTC(y,m,d,h,mi);
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:TZ,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric"})
+      .formatToParts(new Date(guess)).map(p=>[p.type,p.value]));
+    const asCentral = Date.UTC(+parts.year,+parts.month-1,+parts.day,+parts.hour,+parts.minute);
+    return new Date(guess - (asCentral - guess));
+  }
+  const MULTI_SPORT_DISCOUNT = 0;            // separate forms per sport, so no multi-sport discount
+  const PROGRAMS = [
+    {id:"baseball",   name:"Baseball & Softball", open:true, fee:40},
+    {id:"basketball", name:"Basketball",          open:true, fee:60}
+  ];
+  const DIVISIONS = [
+    {id:"4U-TB",  prog:"baseball", name:"4U T-Ball",    rule:"age",   min:3,  max:4},
+    {id:"6U-TB",  prog:"baseball", name:"6U Tee Ball",  rule:"age",   min:5,  max:6},
+    {id:"8U-BB",  prog:"baseball", name:"8U Baseball",  rule:"age",   min:7,  max:8},
+    {id:"8U-SB",  prog:"baseball", name:"8U Softball",  rule:"age",   min:7,  max:8},
+    {id:"10U-BB", prog:"baseball", name:"10U Baseball", rule:"age",   min:9,  max:10},
+    {id:"10U-SB", prog:"baseball", name:"10U Softball", rule:"age",   min:9,  max:10},
+    {id:"12U-BB", prog:"baseball", name:"12U Baseball", rule:"age",   min:11, max:12},
+    {id:"12U-SB", prog:"baseball", name:"12U Softball", rule:"age",   min:11, max:12},
+    {id:"BK-45",  prog:"basketball", name:"Coed Ages 4–5",       rule:"age",   min:4, max:5},
+    {id:"BK-B12", prog:"basketball", name:"Boys 1st–2nd Grade",  rule:"grade", min:1, max:2, gender:"Boy"},
+    {id:"BK-G12", prog:"basketball", name:"Girls 1st–2nd Grade", rule:"grade", min:1, max:2, gender:"Girl"},
+    {id:"BK-B34", prog:"basketball", name:"Boys 3rd–4th Grade",  rule:"grade", min:3, max:4, gender:"Boy"},
+    {id:"BK-G34", prog:"basketball", name:"Girls 3rd–4th Grade", rule:"grade", min:3, max:4, gender:"Girl"},
+    {id:"BK-B56", prog:"basketball", name:"Boys 5th–6th Grade",  rule:"grade", min:5, max:6, gender:"Boy"},
+    {id:"BK-G56", prog:"basketball", name:"Girls 5th–6th Grade", rule:"grade", min:5, max:6, gender:"Girl"}
+  ];
+  const GRADES = [["-1","Not in school yet"],["0","Pre-K / Kindergarten"],["1","1st"],["2","2nd"],["3","3rd"],["4","4th"],["5","5th"],["6","6th"],["7","7th or older"]];
+  const SHIRTS = ["Youth XS","Youth S","Youth M","Youth L","Youth XL","Adult S","Adult M"];
+  const STEP_NAMES = ["Family","Players","Emergency","Waivers","Pay"];
+  // ==========================
+
+  // When this page is served by the Google script itself, it talks to the script directly.
+  const GAS = (typeof google!=="undefined" && google.script && google.script.run) ? google.script.run : null;
+  const LIVE = !!SUBMIT_URL || !!GAS;
+  const $ = s => document.querySelector(s);
+  const money = n => "$" + n.toFixed(0);
+  const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const divById = id => DIVISIONS.find(d=>d.id===id);
+  const gradeLabel = g => (GRADES.find(x=>x[0]===String(g))||[,""])[1];
+  const NOW = new Date();
+  const CUTOFF = (()=>{ const y = (NOW.getMonth()>7 || (NOW.getMonth()===7 && NOW.getDate()>=31)) ? NOW.getFullYear() : NOW.getFullYear()-1; return new Date(y,7,31,12); })();
+  const CUTOFF_LABEL = CUTOFF.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+  const FALL = NOW.getMonth()>=8;   // September or later
+  const SEASONS = { baseball: String(FALL ? NOW.getFullYear()+1 : NOW.getFullYear()),
+                    basketball: FALL ? `${NOW.getFullYear()}–${String(NOW.getFullYear()+1).slice(2)}` : `${NOW.getFullYear()-1}–${String(NOW.getFullYear()).slice(2)}` };
+  const HASH = location.hash.slice(1);
+  const PREVIEW_LIVE = !SUBMIT_URL && /-today$/.test(HASH);   // preview only: show what parents see today
+  const HSPORT = HASH.replace(/-today$/,"");
+  const SPORT = (HSPORT==="baseball"||HSPORT==="basketball") ? HSPORT : FORM_SPORT;
+  window.addEventListener("hashchange", ()=>location.reload());
+  PROGRAMS.forEach(p=>p.open = p.id===SPORT);
+  const ACTIVE = PROGRAMS.find(p=>p.id===SPORT);
+  const TEXT = {
+    baseball:{title:`${SEASONS.baseball} Baseball & Softball Registration`, sub:"T-Ball, Baseball and Softball. One form for every child in the family.",
+      lede:`Add each child, then choose their division. Divisions go by age on <b>${CUTOFF_LABEL}</b>.`, sports:"baseball, softball and T-ball"},
+    basketball:{title:`${SEASONS.basketball} Basketball Registration`, sub:"Coed ages 4–5, then boys and girls through 6th grade. One form for every child in the family.",
+      lede:`Add each child, then choose their division. The coed 4–5 group goes by age on <b>${CUTOFF_LABEL}</b>. Other divisions go by school grade this school year.`, sports:"basketball"}
+  }[SPORT];
+  document.title = TEXT.title;
+  $("#hdr-title").textContent = TEXT.title; $("#hdr-sub").textContent = TEXT.sub;
+  $("#players-lede").innerHTML = TEXT.lede; $("#w-sports").textContent = TEXT.sports;
+  $("#fee-hint").textContent = `$${ACTIVE.fee} per child. $${SIBLING_DISCOUNT} off each additional child.`;
+  const openProgs = () => PROGRAMS.filter(p=>p.open);
+
+  function ageOn(dob){
+    if(!dob) return null;
+    const b=new Date(dob+"T12:00:00"), c=CUTOFF;
+    if(isNaN(b)) return null;
+    let a=c.getFullYear()-b.getFullYear();
+    if(c.getMonth()<b.getMonth()||(c.getMonth()===b.getMonth()&&c.getDate()<b.getDate())) a--;
+    return a;
+  }
+  function eligible(d,p){
+    if(d.rule==="age"){ const a=ageOn(p.dob); return a!==null && a>=d.min && a<=d.max; }
+    if(p.grade===""||p.grade==null) return false;
+    const g=+p.grade; if(g<d.min||g>d.max) return false;
+    return !d.gender || d.gender===p.gender;
+  }
+  const blankPlayer = () => ({first:"",last:"",dob:"",gender:"",grade:"",shirt:"",req:"",divs:{}});
+
+  // ---- Example family (demo only) ----
+  const EXAMPLE = {"g-first":"Dana","g-last":"Whitfield","g-email":"dana.whitfield@example.com","g-phone":"(479) 555-0142",
+    "g-addr":"412 Example St","g-city":"Mansfield","g-state":"AR","g-zip":"72944","g2-name":"Matt Whitfield, (479) 555-0187",
+    "e-name":"Carol Whitfield","e-phone":"(479) 555-0110","e-rel":"Grandmother","m-notes":"Avery: peanut allergy, EpiPen in bag. Jesse: none."};
+  let players = [];
+  function fillExample(){
+    Object.entries(EXAMPLE).forEach(([k,v])=>{const el=document.getElementById(k); if(el) el.value=v;});
+    players=[
+      {first:"Avery",last:"Whitfield",dob:"2017-05-14",gender:"Girl",grade:"4",shirt:"Youth M",req:"",divs:{baseball:"10U-SB",basketball:"BK-G34"}},
+      {first:"Jesse",last:"Whitfield",dob:"2021-08-02",gender:"Boy",grade:"0",shirt:"Youth XS",req:"Same team as cousin Rory if possible",divs:{baseball:"6U-TB",basketball:"BK-45"}}
+    ];
+  }
+
+  // ---- Players step ----
+  function renderPlayers(){
+    $("#players").innerHTML = players.map((p,i)=>{
+      const age=ageOn(p.dob);
+      const progs = openProgs().map(pr=>{
+        const opts = DIVISIONS.filter(d=>d.prog===pr.id).map(d=>{
+          const ok=eligible(d,p);
+          const sub = d.rule==="age" ? `Ages ${d.min}–${d.max}` : (d.gender? d.gender+"s":"Coed");
+          return `<label class="div-opt"><input type="radio" name="div-${pr.id}-${i}" value="${d.id}" ${p.divs[pr.id]===d.id?"checked":""} ${ok?"":"disabled"} data-i="${i}" data-prog="${pr.id}"><span><b>${d.name}</b><small>${sub} · ${money(pr.fee)}</small></span></label>`;
+        }).join("");
+        const none = `<label class="div-opt"><input type="radio" name="div-${pr.id}-${i}" value="" ${!p.divs[pr.id]?"checked":""} data-i="${i}" data-prog="${pr.id}"><span><b>Not playing</b><small>Skip this sport</small></span></label>`;
+        return `<div class="prog"><h4>Division</h4><div class="divs" role="radiogroup" aria-label="Division for child ${i+1}">${openProgs().length>1?none:""}${opts}</div></div>`;
+      }).join("");
+      const ageNote = age===null ? "Enter a birth date to see age-based divisions." : `Age ${age} on ${CUTOFF_LABEL}.`;
+      return `<div class="player">
+        <div class="player-head"><h3>Child ${i+1}</h3>${players.length>1?`<button type="button" class="btn link" data-remove="${i}">Remove</button>`:""}</div>
+        <div class="row">
+          <div class="f"><label for="p${i}-first">First name</label><input id="p${i}-first" value="${esc(p.first)}" data-i="${i}" data-k="first"></div>
+          <div class="f"><label for="p${i}-last">Last name</label><input id="p${i}-last" value="${esc(p.last)}" data-i="${i}" data-k="last"></div>
+        </div>
+        <div class="row">
+          <div class="f"><label for="p${i}-dob">Birth date</label><input id="p${i}-dob" type="date" value="${esc(p.dob)}" data-i="${i}" data-k="dob" data-rerender><div class="hint">${ageNote}</div></div>
+          <div class="f"><label for="p${i}-gender">Boy or girl</label><select id="p${i}-gender" data-i="${i}" data-k="gender" data-rerender><option value="">Choose</option>${["Boy","Girl"].map(g=>`<option ${p.gender===g?"selected":""}>${g}</option>`).join("")}</select></div>
+        </div>
+        <div class="row">
+          <div class="f"><label for="p${i}-grade">School grade this year</label><select id="p${i}-grade" data-i="${i}" data-k="grade" data-rerender><option value="">Choose</option>${GRADES.map(([v,l])=>`<option value="${v}" ${p.grade===v?"selected":""}>${l}</option>`).join("")}</select></div>
+          <div class="f"><label for="p${i}-shirt">Shirt size</label><select id="p${i}-shirt" data-i="${i}" data-k="shirt"><option value="">Choose</option>${SHIRTS.map(s=>`<option ${p.shirt===s?"selected":""}>${s}</option>`).join("")}</select></div>
+        </div>
+        ${progs}
+        <div class="f" style="margin-top:12px"><label for="p${i}-req">Coach or teammate request <span class="opt">(optional, not guaranteed)</span></label><input id="p${i}-req" value="${esc(p.req)}" data-i="${i}" data-k="req"></div>
+        <div class="err" id="p${i}-err"></div>
+      </div>`;
+    }).join("");
+  }
+  function onField(t){
+    const i=t.dataset.i; if(i===undefined) return;
+    if(t.dataset.prog){ players[i].divs[t.dataset.prog]=t.value; renderFees(); return; }
+    const k=t.dataset.k; if(!k) return;
+    players[i][k]=t.value;
+    if(t.hasAttribute("data-rerender")){
+      Object.keys(players[i].divs).forEach(pr=>{ const d=divById(players[i].divs[pr]); if(d && !eligible(d,players[i])) players[i].divs[pr]=""; });
+      const id=t.id; renderPlayers(); const el=document.getElementById(id); if(el) el.focus();
+    }
+    renderFees();
+  }
+  $("#players").addEventListener("change", e=>onField(e.target));
+  $("#players").addEventListener("input", e=>{ if(e.target.tagName==="INPUT" && e.target.type==="text") onField(e.target); });
+  $("#players").addEventListener("click", e=>{ const r=e.target.dataset.remove; if(r!==undefined){ players.splice(+r,1); renderPlayers(); renderFees(); } });
+  $("#add-player").addEventListener("click", ()=>{
+    const p=blankPlayer(); p.last=$("#g-last").value||""; players.push(p); renderPlayers(); renderFees();
+    const el=document.getElementById(`p${players.length-1}-first`); if(el) el.focus();
+  });
+
+  // ---- Fees ----
+  function entries(){ // one entry per child per sport
+    const out=[]; players.forEach(p=>openProgs().forEach(pr=>{ const d=divById(p.divs[pr.id]); if(d) out.push({p,d,prog:pr}); })); return out;
+  }
+  function feeBreakdown(){
+    const e=entries();
+    const kids=players.filter(p=>openProgs().some(pr=>p.divs[pr.id])).length;
+    const disc=Math.max(0,kids-1)*SIBLING_DISCOUNT;
+    const multi=players.reduce((s,p)=>{const n=openProgs().filter(pr=>p.divs[pr.id]).length; return s+Math.max(0,n-1)*MULTI_SPORT_DISCOUNT;},0);
+    const total=e.reduce((s,x)=>s+x.prog.fee,0)-disc-multi;
+    return {lines:e.map(x=>({label:`${x.p.first||"Child"} · ${x.d.name}`,amt:x.prog.fee})),disc,multi,total:Math.max(0,total)};
+  }
+  function renderFees(){
+    const f=feeBreakdown(), box=$("#fee-lines");
+    if(!f.lines.length){ box.innerHTML=`<p class="empty">Pick a division for each child to see the total.</p>`; return; }
+    box.innerHTML=f.lines.map(l=>`<div class="line"><span>${esc(l.label)}</span><span>${money(l.amt)}</span></div>`).join("")
+      +(f.disc?`<div class="line"><span class="dim">Sibling discount</span><span class="dim">−${money(f.disc)}</span></div>`:"")
+      +(f.multi?`<div class="line"><span class="dim">Multi-sport discount</span><span class="dim">−${money(f.multi)}</span></div>`:"")
+      +`<div class="line total"><span>Total</span><span>${money(f.total)}</span></div>`;
+  }
+
+  // ---- Steps ----
+  let step=0;
+  function renderSteps(){
+    $("#steps").innerHTML=STEP_NAMES.map((n,i)=>`<li class="${i===step?"on":i<step?"done":""}">${i+1}. ${n}</li>`).join("");
+    document.querySelectorAll(".step").forEach(s=>s.hidden=+s.dataset.step!==step);
+    $("#back").style.visibility=step===0?"hidden":"visible";
+    $("#next").textContent=step===4?"Register now":"Continue";
+    if(step===4) renderReview();
+  }
+  function setErr(el,msg){ const err=el.closest(".f, .waiver")?.querySelector(".err"); el.classList.toggle("invalid",!!msg); if(err) err.textContent=msg||""; }
+  function validate(){
+    const sec=document.querySelector(`.step[data-step="${step}"]`); let ok=true, first=null;
+    sec.querySelectorAll("[data-req]").forEach(el=>{
+      let msg=el.value.trim()?"":"Required";
+      if(!msg && el.type==="email" && !/^\S+@\S+\.\S+$/.test(el.value)) msg="Enter an email like name@example.com";
+      setErr(el,msg); if(msg){ok=false; first=first||el;}
+    });
+    sec.querySelectorAll("[data-req-check]").forEach(el=>{ const msg=el.checked?"":"Please check to continue"; setErr(el,msg); if(msg){ok=false; first=first||el;} });
+    if(step===1){
+      $("#players-err").textContent = players.length?"":"Add at least one child.";
+      if(!players.length) ok=false;
+      players.forEach((p,i)=>{
+        const miss=[]; if(!p.first.trim())miss.push("first name"); if(!p.last.trim())miss.push("last name");
+        if(!p.dob)miss.push("birth date"); if(!p.gender)miss.push("boy or girl"); if(p.grade==="")miss.push("school grade");
+        if(!p.shirt)miss.push("shirt size"); if(!openProgs().some(pr=>p.divs[pr.id]))miss.push("division");
+        const e=document.getElementById(`p${i}-err`); if(e) e.textContent=miss.length?`Still needed: ${miss.join(", ")}.`:"";
+        if(miss.length){ok=false; first=first||document.getElementById(`p${i}-first`);}
+      });
+    }
+    if(first) first.focus();
+    return ok;
+  }
+  function playerAgeGrade(p,d){ return d.rule==="age" ? `Age ${ageOn(p.dob)}` : gradeLabel(p.grade)+" grade"; }
+  function renderReview(){
+    const f=feeBreakdown();
+    $("#review").innerHTML=`<div class="tablebox"><table><thead><tr><th>Player</th><th>Sport</th><th>Division</th><th class="num">Fee</th></tr></thead><tbody>`
+      +entries().map(x=>`<tr><td>${esc(x.p.first)} ${esc(x.p.last)}</td><td>${x.prog.name}</td><td>${x.d.name}</td><td class="num">${money(x.prog.fee)}</td></tr>`).join("")
+      +(f.disc?`<tr><td colspan="3">Sibling discount</td><td class="num">−${money(f.disc)}</td></tr>`:"")
+      +(f.multi?`<tr><td colspan="3">Multi-sport discount</td><td class="num">−${money(f.multi)}</td></tr>`:"")
+      +`<tr><td colspan="3"><b>Total</b></td><td class="num"><b>${money(f.total)}</b></td></tr></tbody></table></div>`
+      +`<p class="hint">Parent: ${esc($("#g-first").value)} ${esc($("#g-last").value)} · ${esc($("#g-email").value)} · Signed by ${esc($("#w-sign").value)}</p>`;
+  }
+
+  // ---- Build the record sent to Google Sheets ----
+  function buildPayload(conf,pay){
+    const v=id=>document.getElementById(id).value.trim(), c=id=>document.getElementById(id).checked;
+    const f=feeBreakdown();
+    return {
+      confirmation:conf, submittedAt:new Date().toISOString(), payMethod:pay==="card"?"Square (online)":"Cash or check (in person)",
+      season:SEASONS[SPORT], ageCutoff:CUTOFF_LABEL, familyTotal:f.total, siblingDiscount:f.disc, multiSportDiscount:f.multi, website:v("website"),
+      family:{parentFirst:v("g-first"),parentLast:v("g-last"),email:v("g-email"),phone:v("g-phone"),address:v("g-addr"),city:v("g-city"),state:v("g-state"),zip:v("g-zip"),
+        secondParent:v("g2-name"),volunteer:c("g-volunteer")?"Yes":"",emergencyName:v("e-name"),emergencyPhone:v("e-phone"),emergencyRelation:v("e-rel"),
+        doctor:v("m-doc"),insurance:v("m-ins"),medicalNotes:v("m-notes"),photoRelease:c("w-photo")?"Yes":"No",signedBy:v("w-sign"),signedDate:v("w-date")},
+      registrations:entries().map(x=>({program:x.prog.id,programName:x.prog.name,division:x.d.name,divisionId:x.d.id,
+        playerFirst:x.p.first.trim(),playerLast:x.p.last.trim(),dob:x.p.dob,gender:x.p.gender,grade:gradeLabel(x.p.grade),
+        ageOnCutoff:ageOn(x.p.dob),shirt:x.p.shirt,request:x.p.req.trim(),fee:x.prog.fee}))
+    };
+  }
+
+  $("#form").addEventListener("submit", async e=>{
+    e.preventDefault();
+    if(!validate()) return;
+    if(step<4){ step++; renderSteps(); window.scrollTo({top:0}); return; }
+    const pay=document.querySelector('input[name="pay"]:checked').value;
+    const conf="JCP-"+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("");
+    const payload=buildPayload(conf,pay);
+    if(LIVE){
+      const btn=$("#next"); btn.disabled=true; btn.textContent="Sending…"; $("#submit-err").textContent="";
+      try{
+        // text/plain avoids a CORS preflight, which Apps Script can't answer
+        if(GAS) await new Promise((res,rej)=>GAS.withSuccessHandler(res).withFailureHandler(rej).submitRegistration(JSON.stringify(payload)));
+        else await fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+      }catch(err){
+        btn.disabled=false; btn.textContent="Register now";
+        $("#submit-err").textContent="We couldn't send your registration. Check your internet connection and press Register now again.";
+        return;
+      }
+      btn.disabled=false;
+    }
+    finish(payload,pay);
+  });
+  $("#back").addEventListener("click",()=>{ if(step>0){ step--; renderSteps(); } });
+
+  // ---- Done ----
+  const submitted=[];
+  function finish(payload,pay){
+    const fam=payload.family;
+    payload.registrations.forEach(r=>submitted.push({prog:r.program,player:`${r.playerFirst} ${r.playerLast}`,div:r.divisionId,
+      ageGrade: divById(r.divisionId).rule==="age"?`Age ${r.ageOnCutoff}`:`${r.grade} grade`, shirt:r.shirt,
+      parent:`${fam.parentFirst} ${fam.parentLast}`,phone:fam.phone,emer:`${fam.emergencyName} ${fam.emergencyPhone}`,
+      med: fam.medicalNotes && !/^none\.?$/i.test(fam.medicalNotes)?"See notes":"", pay: pay==="card"&&!LIVE?"paid":"due"}));
+    $("#form").hidden=true; $("#done").hidden=false;
+    $("#conf-no").textContent=payload.confirmation;
+    const n=payload.registrations.length, amt=money(payload.familyTotal);
+    $("#done-msg").textContent = pay==="card"
+      ? `${n} player${n>1?"s":""} registered. Your total is ${amt}. Your spot is confirmed once payment goes through.`
+      : `${n} player${n>1?"s":""} registered. Bring ${amt} in cash or check to an in-person sign-up.`;
+    $("#pay-link").hidden=true; $("#pay-retry").hidden=true; $("#pay-wait").hidden=true;
+    if(pay==="card" && LIVE){ openCheckout(payload.confirmation, amt); }
+    else if(pay==="card"){ $("#done-hint").textContent="Demo: in the live version, a \"Pay "+amt+" with Square\" button appears here and opens Square checkout for the exact amount."; }
+    else { $("#done-hint").textContent = "Your registration shows as unpaid until a board member records your payment."; }
+    renderBoard();
+  }
+  let lastConf="", lastAmt="";
+  async function openCheckout(conf, amt){
+    lastConf=conf; lastAmt=amt;
+    $("#pay-wait").hidden=false; $("#pay-retry").hidden=true; $("#pay-link").hidden=true; $("#done-hint").textContent="";
+    try{
+      const url = await getPayLink(conf);
+      const pl=$("#pay-link"); pl.href=url; pl.textContent=`Pay ${amt} with Square`; pl.hidden=false;
+      $("#done-hint").textContent="Square will email your receipt. Your registration is marked paid within about 15 minutes.";
+    }catch(err){
+      $("#pay-retry").hidden=false;
+      $("#done-hint").textContent="Your registration is saved, but we couldn't open checkout. Press Try checkout again. If it still doesn't work, you can pay in person.";
+    }finally{ $("#pay-wait").hidden=true; }
+  }
+  $("#pay-retry").addEventListener("click",()=>openCheckout(lastConf,lastAmt));
+  // Asks the Google script for a Square checkout link
+  function getPayLink(conf){
+    if(GAS) return new Promise((resolve,reject)=>GAS.withSuccessHandler(u=>u?resolve(u):reject(new Error("no link"))).withFailureHandler(reject).paylinkFor(conf));
+    // credentials:"omit" keeps visitors' Google sign-ins out of it (avoids Google's multiple-account error)
+    return fetch(SUBMIT_URL+"?action=paylink&conf="+encodeURIComponent(conf),{credentials:"omit"})
+      .then(r=>r.json()).then(d=>{ if(d && d.url) return d.url; throw new Error((d&&d.error)||"no link"); });
+  }
+  $("#restart").addEventListener("click",()=>{
+    $("#form").reset(); players=[blankPlayer()];
+    document.querySelectorAll(".invalid").forEach(el=>el.classList.remove("invalid"));
+    document.querySelectorAll(".err").forEach(el=>el.textContent="");
+    setDate(); step=0; renderPlayers(); renderFees(); renderSteps();
+    $("#done").hidden=true; $("#form").hidden=false; window.scrollTo({top:0});
+  });
+  $("#see-board").addEventListener("click",()=>showTab("board"));
+
+  // ---- Board preview (demo only) ----
+  const SAMPLE=[
+    ["baseball","Kaylee Morris","8U-SB","Age 8","Youth S","Tasha Morris","(479) 555-0101","Jim Morris (479) 555-0201","","paid"],
+    ["baseball","Bryce Holland","10U-BB","Age 10","Youth L","Jason Holland","(479) 555-0122","Ann Holland (479) 555-0222","See notes","paid"],
+    ["baseball","Liam Carter","4U-TB","Age 4","Youth XS","Ashley Carter","(479) 555-0133","Rick Carter (479) 555-0233","","due"],
+    ["baseball","Emma Rhodes","12U-SB","Age 12","Adult S","Kim Rhodes","(479) 555-0144","Lee Rhodes (479) 555-0244","","paid"],
+    ["basketball","Emma Rhodes","BK-G56","6th grade","Adult S","Kim Rhodes","(479) 555-0144","Lee Rhodes (479) 555-0244","","paid"],
+    ["baseball","Wyatt Freeman","8U-BB","Age 7","Youth S","Cody Freeman","(479) 555-0155","Sue Freeman (479) 555-0255","See notes","due"],
+    ["basketball","Wyatt Freeman","BK-B12","2nd grade","Youth S","Cody Freeman","(479) 555-0155","Sue Freeman (479) 555-0255","See notes","due"],
+    ["basketball","Harper Lane","BK-45","Age 5","Youth XS","Megan Lane","(479) 555-0166","Tom Lane (479) 555-0266","","paid"],
+    ["basketball","Colt Sanders","BK-B56","5th grade","Youth XL","Ray Sanders","(479) 555-0177","Jo Sanders (479) 555-0277","","paid"],
+    ["baseball","Addison Price","10U-SB","Age 9","Youth M","Brooke Price","(479) 555-0188","Dale Price (479) 555-0288","","due"],
+    ["basketball","Addison Price","BK-G34","4th grade","Youth M","Brooke Price","(479) 555-0188","Dale Price (479) 555-0288","","due"]
+  ].map(r=>({prog:r[0],player:r[1],div:r[2],ageGrade:r[3],shirt:r[4],parent:r[5],phone:r[6],emer:r[7],med:r[8],pay:r[9]}));
+
+  $("#flt-sheet").innerHTML = `<option value="">Master (all sports)</option><option value="${SPORT}">${ACTIVE.name}</option>`;
+  function fillDivFilter(){
+    const sh=$("#flt-sheet").value;
+    $("#flt-div").innerHTML=`<option value="">All divisions</option>`+DIVISIONS.filter(d=>d.prog===SPORT).map(d=>`<option value="${d.id}">${d.name}</option>`).join("");
+  }
+  $("#flt-sheet").addEventListener("change",()=>{fillDivFilter(); renderBoard();});
+  $("#flt-div").addEventListener("change",renderBoard); $("#flt-pay").addEventListener("change",renderBoard);
+  function renderBoard(){
+    const sh=$("#flt-sheet").value, fd=$("#flt-div").value, fp=$("#flt-pay").value;
+    const sheetRows=SAMPLE.concat(submitted).filter(r=>r.prog===SPORT);
+    const divs=DIVISIONS.filter(d=>d.prog===SPORT);
+    $("#tiles").innerHTML=`<div class="tile"><b>${sheetRows.length}</b><span>Rows in this Sheet</span></div>`+
+      divs.map(d=>`<div class="tile"><b>${sheetRows.filter(r=>r.div===d.id).length}</b><span>${d.name}</span></div>`).join("");
+    const rows=sheetRows.filter(r=>(!fd||r.div===fd)&&(!fp||r.pay===fp));
+    $("#roster").innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(r.player)}</td><td>${divById(r.div).name}</td><td>${esc(r.ageGrade)}</td><td>${esc(r.shirt)}</td><td>${esc(r.parent)}</td><td>${esc(r.phone)}</td><td>${esc(r.emer)}</td><td>${r.med||"—"}</td><td><span class="pill ${r.pay}">${r.pay==="paid"?"Paid":"Balance due"}</span></td></tr>`).join("")
+      :`<tr><td colspan="9" class="empty">No players match these filters.</td></tr>`;
+  }
+
+  function showTab(which){
+    const parent=which==="parent";
+    $("#tab-parent").setAttribute("aria-selected",parent); $("#tab-board").setAttribute("aria-selected",!parent);
+    $("#view-parent").hidden=!parent; $("#view-board").hidden=parent;
+  }
+  $("#tab-parent").addEventListener("click",()=>showTab("parent"));
+  $("#tab-board").addEventListener("click",()=>showTab("board"));
+  function setDate(){ $("#w-date").value=new Date().toLocaleDateString("en-US"); }
+
+  // ---- Open or closed ----
+  function formStatus(sport, now){
+    const y = now.getFullYear(), w = WINDOWS[sport];
+    for(const yr of [y-1, y]){              // a window may have started last year (e.g. basketball in spring)
+      const {opens, closes} = w(yr);
+      const end = closes || w(yr+1).opens;  // no close date: open until next year's opening
+      if(now >= opens && now < end) return {open:true, closes};
+    }
+    const thisYear = w(y);
+    return {open:false, nextOpen: now < thisYear.opens ? thisYear.opens : w(y+1).opens};
+  }
+  const STATUS_NOW = formStatus(SPORT, NOW);
+  const longDate = d => d.toLocaleDateString("en-US",{timeZone:TZ,weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  if(!STATUS_NOW.open){
+    // Closed: label the page with the upcoming season instead of the one that just ended
+    const n = STATUS_NOW.nextOpen, ny = +n.toLocaleDateString("en-US",{timeZone:TZ,year:"numeric"});
+    const nextSeason = SPORT==="basketball" ? `${ny}–${String(ny+1).slice(2)}` : String(ny);
+    const t = TEXT.title.replace(/^\S+/, nextSeason);
+    document.title = t; $("#hdr-title").textContent = t;
+    const msg = `${ACTIVE.name} sign-ups open ${longDate(STATUS_NOW.nextOpen)}. Leave your email and we'll send you a reminder that morning.`;
+    if(LIVE || PREVIEW_LIVE){
+      $("#view-parent").hidden=true; $("#closed-card").hidden=false; $("#tabs").hidden=true;
+      $("#closed-title").textContent = `${ACTIVE.name} sign-ups are closed`;
+      $("#closed-msg").textContent = msg; $("#closed-remind").href = REMINDER_URL;
+    } else {
+      $("#demo-banner").insertAdjacentHTML("beforeend", ` <strong>Live, this form is closed right now:</strong> ${esc(msg)} The form is shown anyway so you can review it.`);
+    }
+  } else if(STATUS_NOW.closes){
+    const c = STATUS_NOW.closes;
+    const time = c.toLocaleTimeString("en-US",{timeZone:TZ,hour:"numeric",minute:"2-digit"});
+    $("#hdr-sub").textContent += ` Sign-ups close at ${time} Central on ${longDate(c).replace(/, \d{4}$/,"")}.`;
+  }
+
+  if(!LIVE){
+    const link=(h,label)=>`<a href="#${h}" style="font-weight:700;${HASH===h||(!HASH&&h===FORM_SPORT)?"color:var(--ink)":""}">${label}</a>`;
+    $("#demo-banner").insertAdjacentHTML("beforeend",
+      `<br><strong>Preview:</strong> ${link("baseball","Baseball & Softball form")} · ${link("basketball","Basketball form")} · `+
+      `${link(SPORT+"-today","What parents see today")}`);
+  }
+
+  // ---- Start ----
+  if(LIVE){ $("#demo-banner").hidden=true; $("#tabs").hidden=true; $("#see-board").hidden=true; players=[blankPlayer()]; }
+  else fillExample();
+  setDate(); fillDivFilter(); renderPlayers(); renderFees(); renderSteps(); renderBoard();
+})();
+</script>
+</body>
+</html>
