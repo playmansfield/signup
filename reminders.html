@@ -93,6 +93,17 @@ h2{font-weight:700}
 .org-foot a{color:#cfd5df}
 @media (max-width:560px){.jc-brand span{font-size:15px}.jc-brand img{width:30px;height:30px}}
 </style>
+<style id="jcpf-photos">
+/* Ballfield photos behind the page, like the homepage */
+html{background:#f7f4ef}
+body{background:transparent !important;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(255,255,255,.88),rgba(255,255,255,.88)),url(/img/mission.webp) center/cover no-repeat}
+body>header{background:#9e3434 url(/img/hero.webp) center/cover no-repeat !important;overflow:hidden}
+body>header::before{content:"";position:absolute;inset:0;background:rgba(158,52,52,.80)}
+body>header>*{position:relative;z-index:1}
+body>header::after{z-index:1}
+.jc-top{position:relative;z-index:2}
+</style>
 </head>
 <body>
 <div class="jc-top"><div class="jc-in"><a class="jc-brand" href="/"><img src="/img/shield-baseball.webp" alt="Mansfield Youth Baseball and Softball"><img src="/img/shield-basketball.webp" alt="Mansfield Youth Basketball"><span>Johnny Cake Park Foundation</span></a><a class="jc-home" href="/">Home</a></div></div>
