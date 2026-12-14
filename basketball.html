@@ -119,8 +119,40 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style id="jcpf-theme">
+/* Matches the playmansfield.com homepage: maroon, navy, cream; Barlow Condensed + DM Sans */
+:root{--ink:#1b2433 !important;--paper:#f7f4ef !important;--card:#ffffff !important;--line:#e7e0d6 !important;--muted:#5b6474 !important;
+ --accent:#9e3434 !important;--accent-ink:#ffffff !important;--field:#2e7d4f !important;--bad:#b3261e !important;--chip:#f1ebe2 !important;
+ --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif !important;--body:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif !important;color-scheme:light !important}
+body{background:var(--paper)}
+.jc-top{background:#fff;border-bottom:3px solid #9e3434}
+.jc-top .jc-in{max-width:1180px;margin:0 auto;padding:0 20px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.jc-brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:#1b2433}
+.jc-brand img{width:36px;height:36px;object-fit:contain}
+.jc-brand span{font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:.04em;text-transform:uppercase;margin-left:6px}
+.jc-home{font-weight:700;color:#9e3434;text-decoration:none;border-bottom:2px solid #9e3434;padding-bottom:2px;font-size:15px}
+body>header{position:relative;background:#9e3434 !important;color:#fff;padding-bottom:26px !important}
+body>header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 18px,transparent 18px 30px)}
+body>header.board{padding-bottom:8px !important}
+body>header .eyebrow{color:#fbe3e3 !important;letter-spacing:.18em}
+body>header h1{font-weight:700;letter-spacing:.005em}
+body>header p{color:#fbeaea !important}
+.tab{color:#fbe3e3}
+.tab[aria-selected="true"]{background:var(--paper);color:var(--ink)}
+.btn.primary,.btn{box-shadow:0 3px 0 #7d2424}
+.btn.primary:hover,.btn:hover{filter:brightness(1.08)}
+.card{border-radius:10px;box-shadow:0 2px 10px rgba(27,36,51,.06)}
+h2{font-weight:700}
+.org-foot{background:#1b2433;color:#cfd5df !important;border-top:0 !important;margin-top:24px}
+.org-foot strong{color:#fff !important;font-weight:500 !important}
+.org-foot a{color:#cfd5df}
+@media (max-width:560px){.jc-brand span{font-size:15px}.jc-brand img{width:30px;height:30px}}
+</style>
 </head>
 <body>
+<div class="jc-top"><div class="jc-in"><a class="jc-brand" href="/"><img src="/img/shield-baseball.webp" alt="Mansfield Youth Baseball and Softball"><img src="/img/shield-basketball.webp" alt="Mansfield Youth Basketball"><span>Johnny Cake Park Foundation</span></a><a class="jc-home" href="/">Home</a></div></div>
+
 <header class="board">
   <div class="wrap">
     <div class="eyebrow">Mansfield Youth Basketball · Mansfield, AR</div>
