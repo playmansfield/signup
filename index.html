@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://playmansfield.com/">
 <style>
 :root{--maroon:#9e3434;--maroon-d:#7d2424;--navy:#1b2433;--ink:#1b2433;--muted:#5b6474;--cream:#fbf8f3;--line:#e7e0d6;
   --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"DM Sans",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
@@ -80,16 +81,27 @@ footer p{margin:3px 0}footer strong{color:#fff;font-weight:500}
   .brand span{font-size:16px}.brand img{width:34px;height:34px}
   section{padding:60px 0}
 }
+/* site nav (shared) */
+.top nav{display:flex;align-items:center;gap:22px}
+.top nav a.nl{color:var(--ink);border-bottom:2px solid transparent;font-weight:500}
+.top nav a.nl:hover,.top nav a.nl.on{color:var(--maroon);border-bottom-color:var(--maroon)}
+.menu-btn{display:none;background:none;border:0;font:inherit;font-weight:700;color:var(--maroon);cursor:pointer;padding:6px}
+@media (max-width:820px){
+  .menu-btn{display:block}
+  .top nav{display:none;position:absolute;top:70px;left:0;right:0;background:#fff;flex-direction:column;align-items:flex-start;gap:0;border-bottom:3px solid var(--maroon);padding:8px 24px 16px}
+  .top nav.open{display:flex}
+  .top nav a{padding:10px 0;border-bottom:0!important}
+}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="Johnny Cake Park Foundation home">
+    <a class="brand" href="/" aria-label="Johnny Cake Park Foundation home">
       <img id="sh1" alt="Mansfield Youth Baseball and Softball shield"><img id="sh2" alt="Mansfield Youth Basketball shield">
       <span>Johnny Cake Park Foundation</span>
     </a>
-    <nav><a href="#signup">Sign up &#8599;</a></nav>
+    <button class="menu-btn" aria-label="Menu" onclick="document.getElementById('nav').classList.toggle('open')">Menu &#9776;</button><nav id="nav"><a class="nl on" href="/">Home</a><a class="nl" href="/about">About</a><a class="nl" href="/programs">Programs</a><a class="nl" href="/contact">Contact</a><a href="/#signup">Sign up &#8599;</a></nav>
   </div>
 </header>
 
@@ -143,7 +155,8 @@ footer p{margin:3px 0}footer strong{color:#fff;font-weight:500}
     </div>
     <div class="items">
       <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg><div><h3>Email</h3><a href="mailto:president@playmansfield.com">president@playmansfield.com</a></div></div>
-      <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><div><h3>Find us</h3><a href="https://maps.apple.com/?q=323+S+Main+Ave,+Mansfield,+AR+72944" target="_blank" rel="noopener">323 S Main Ave, Mansfield, AR 72944</a></div></div>
+      <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><div><h3>Physical address</h3><a href="https://maps.apple.com/?q=323+S+Main+Ave,+Mansfield,+AR+72944" target="_blank" rel="noopener">323 S Main Ave, Mansfield, AR 72944</a></div></div>
+      <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 9h16"/></svg><div><h3>Mailing address</h3><a href="/contact">PO Box 233, Mansfield, AR 72944</a></div></div>
     </div>
   </div>
 </section>
@@ -151,8 +164,9 @@ footer p{margin:3px 0}footer strong{color:#fff;font-weight:500}
 
 <footer>
   <div class="wrap">
-    <p><strong>Mansfield Youth Baseball and Softball</strong> and <strong>Mansfield Youth Basketball</strong> are programs of <strong>Johnny Cake Park Foundation, Inc.</strong>, a 501(c)(3) nonprofit organization.</p>
-    <p>EIN 42-1822301 &middot; PO Box 233, Mansfield, AR 72944 &middot; <a href="mailto:president@playmansfield.com">president@playmansfield.com</a></p>
+    <p><strong>Mansfield Youth Baseball and Softball</strong> and <strong>Mansfield Youth Basketball</strong> are programs of <strong>Johnny Cake Park Foundation, Inc.</strong>, a 501(c)(3) nonprofit organization. EIN 42-1822301.</p>
+    <p>Physical address: 323 S Main Ave, Mansfield, AR 72944 &middot; Mailing address: PO Box 233, Mansfield, AR 72944 &middot; <a href="mailto:president@playmansfield.com">president@playmansfield.com</a></p>
+    <p><a href="/">Home</a> &middot; <a href="/about">About</a> &middot; <a href="/programs">Programs</a> &middot; <a href="/contact">Contact</a></p>
   </div>
 </footer>
 
