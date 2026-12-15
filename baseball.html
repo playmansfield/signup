@@ -340,7 +340,7 @@ body>header::after{z-index:1}
   const FORM_SPORT = "baseball";
   // Age cutoff and season roll over by themselves each year:
   // age-based divisions use the most recent August 31; the season year follows today's date.
-  const SIBLING_DISCOUNT = 10;               // off each additional child
+  const SIBLING_DISCOUNT = 0;                // off each additional child (paused for now; set back to 10 to restore)
   // Reminder sign-up page, linked from the "closed" message.
   const REMINDER_URL = "https://reminders.playmansfield.com";
   // When each form is open, in Central time no matter where the visitor is.
@@ -425,7 +425,7 @@ body>header::after{z-index:1}
   document.title = TEXT.title;
   $("#hdr-title").textContent = TEXT.title; $("#hdr-sub").textContent = TEXT.sub;
   $("#players-lede").innerHTML = TEXT.lede; $("#w-sports").textContent = TEXT.sports;
-  $("#fee-hint").textContent = `$${ACTIVE.fee} per child. $${SIBLING_DISCOUNT} off each additional child.`;
+  $("#fee-hint").textContent = `$${ACTIVE.fee} per child.` + (SIBLING_DISCOUNT ? ` $${SIBLING_DISCOUNT} off each additional child.` : "");
   const openProgs = () => PROGRAMS.filter(p=>p.open);
 
   function ageOn(dob){
