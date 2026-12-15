@@ -487,7 +487,7 @@ body>header::after{z-index:1}
         const none = `<label class="div-opt"><input type="radio" name="div-${pr.id}-${i}" value="" ${!p.divs[pr.id]?"checked":""} data-i="${i}" data-prog="${pr.id}"><span><b>Not playing</b><small>Skip this sport</small></span></label>`;
         return `<div class="prog"><h4>Division</h4><div class="divs" role="radiogroup" aria-label="Division for child ${i+1}">${openProgs().length>1?none:""}${opts}</div></div>`;
       }).join("");
-      const ageNote = age===null ? "Enter a birth date to see age-based divisions." : `Age ${age} on ${CUTOFF_LABEL}. You can also choose one division up to play up.`;
+      const ageNote = age===null ? "Enter a birth date to see age-based divisions." : `Age ${age} on ${CUTOFF_LABEL}. Divisions marked “Playing up” are one level above your child’s own.`;
       return `<div class="player">
         <div class="player-head"><h3>Child ${i+1}</h3>${players.length>1?`<button type="button" class="btn link" data-remove="${i}">Remove</button>`:""}</div>
         <div class="row">
