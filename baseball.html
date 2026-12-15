@@ -116,6 +116,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .prog h4{font-family:var(--display);font-size:17px;text-transform:uppercase;letter-spacing:.03em;margin:0 0 2px}
 .closed{font-size:13px;color:var(--muted);font-style:italic}
 .sporttag{font-size:12px;font-weight:700;color:var(--muted)}
+.vol-box{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;margin-top:6px;background:var(--chip)}
+.vol-note{margin:0 0 10px;font-size:14px;color:var(--muted)}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -211,6 +213,14 @@ body>header::after{z-index:1}
             </div>
             <div class="f"><label for="g2-name">Second parent or guardian <span class="opt">(optional)</span></label><input id="g2-name" placeholder="Name and cell phone"></div>
             <div class="f"><label class="check"><input type="checkbox" id="g-volunteer"> I'm interested in coaching or volunteering this season</label></div>
+            <div id="vol-box" class="vol-box" hidden>
+              <p class="vol-note">All coaches and volunteers must pass a background check before working with players.</p>
+              <div class="row">
+                <div class="f"><label for="vol-name">Coach/volunteer full legal name</label><input id="vol-name" data-req autocomplete="name"><div class="err"></div></div>
+                <div class="f"><label for="vol-dob">Coach/volunteer date of birth</label><input id="vol-dob" type="date" data-req><div class="err"></div></div>
+              </div>
+              <div class="f"><label class="check"><input type="checkbox" id="vol-consent" data-req-check> I consent to a background check by Johnny Cake Park Foundation, Inc. as a condition of coaching or volunteering. I understand I may be contacted for more information to complete it.</label><div class="err"></div></div>
+            </div>
           </div>
 
           <div class="step" data-step="1" hidden>
@@ -519,6 +529,11 @@ body>header::after{z-index:1}
     }
     renderFees();
   }
+  // Coach/volunteer: ask for name, birth date and background check consent
+  $("#g-volunteer").addEventListener("change",()=>{
+    const on=$("#g-volunteer").checked; $("#vol-box").hidden=!on;
+    if(on && !$("#vol-name").value.trim()) $("#vol-name").value=[$("#g-first").value.trim(),$("#g-last").value.trim()].filter(Boolean).join(" ");
+  });
   $("#players").addEventListener("change", e=>onField(e.target));
   $("#players").addEventListener("input", e=>{ if(e.target.tagName==="INPUT" && e.target.type==="text") onField(e.target); });
   $("#players").addEventListener("click", e=>{ const r=e.target.dataset.remove; if(r!==undefined){ players.splice(+r,1); renderPlayers(); renderFees(); } });
@@ -561,11 +576,12 @@ body>header::after{z-index:1}
   function validate(){
     const sec=document.querySelector(`.step[data-step="${step}"]`); let ok=true, first=null;
     sec.querySelectorAll("[data-req]").forEach(el=>{
+      if(el.closest("[hidden]")) return;   // skip fields that aren't showing
       let msg=el.value.trim()?"":"Required";
       if(!msg && el.type==="email" && !/^\S+@\S+\.\S+$/.test(el.value)) msg="Enter an email like name@example.com";
       setErr(el,msg); if(msg){ok=false; first=first||el;}
     });
-    sec.querySelectorAll("[data-req-check]").forEach(el=>{ const msg=el.checked?"":"Please check to continue"; setErr(el,msg); if(msg){ok=false; first=first||el;} });
+    sec.querySelectorAll("[data-req-check]").forEach(el=>{ if(el.closest("[hidden]")) return; const msg=el.checked?"":"Please check to continue"; setErr(el,msg); if(msg){ok=false; first=first||el;} });
     if(step===1){
       $("#players-err").textContent = players.length?"":"Add at least one child.";
       if(!players.length) ok=false;
@@ -599,7 +615,9 @@ body>header::after{z-index:1}
       confirmation:conf, submittedAt:new Date().toISOString(), payMethod:pay==="card"?"Square (online)":"Cash or check (in person)",
       season:SEASONS[SPORT], ageCutoff:CUTOFF_LABEL, familyTotal:f.total, siblingDiscount:f.disc, multiSportDiscount:f.multi, website:v("website"),
       family:{parentFirst:v("g-first"),parentLast:v("g-last"),email:v("g-email"),phone:v("g-phone"),address:v("g-addr"),city:v("g-city"),state:v("g-state"),zip:v("g-zip"),
-        secondParent:v("g2-name"),volunteer:c("g-volunteer")?"Yes":"",emergencyName:v("e-name"),emergencyPhone:v("e-phone"),emergencyRelation:v("e-rel"),
+        secondParent:v("g2-name"),volunteer:c("g-volunteer")?"Yes":"",
+        volunteerName:c("g-volunteer")?v("vol-name"):"",volunteerDob:c("g-volunteer")?v("vol-dob"):"",
+        backgroundCheckConsent:c("g-volunteer")&&c("vol-consent")?"Yes – "+new Date().toLocaleDateString("en-US"):"",emergencyName:v("e-name"),emergencyPhone:v("e-phone"),emergencyRelation:v("e-rel"),
         doctor:v("m-doc"),insurance:v("m-ins"),medicalNotes:v("m-notes"),photoRelease:c("w-photo")?"Yes":"No",signedBy:v("w-sign"),signedDate:v("w-date")},
       registrations:entries().map(x=>({program:x.prog.id,programName:x.prog.name,division:x.d.name+(playsUp(x.d,x.p)?" (playing up)":""),divisionId:x.d.id,
         playerFirst:x.p.first.trim(),playerLast:x.p.last.trim(),dob:x.p.dob,gender:x.p.gender,grade:gradeLabel(x.p.grade),
@@ -673,7 +691,7 @@ body>header::after{z-index:1}
       .then(r=>r.json()).then(d=>{ if(d && d.url) return d.url; throw new Error((d&&d.error)||"no link"); });
   }
   $("#restart").addEventListener("click",()=>{
-    $("#form").reset(); players=[blankPlayer()];
+    $("#form").reset(); $("#vol-box").hidden=true; players=[blankPlayer()];
     document.querySelectorAll(".invalid").forEach(el=>el.classList.remove("invalid"));
     document.querySelectorAll(".err").forEach(el=>el.textContent="");
     setDate(); step=0; renderPlayers(); renderFees(); renderSteps();
