@@ -390,6 +390,13 @@ body>header::after{z-index:1}
     {id:"BK-B56", prog:"basketball", name:"Boys 5th–6th Grade",  rule:"grade", min:5, max:6, gender:"Boy"},
     {id:"BK-G56", prog:"basketball", name:"Girls 5th–6th Grade", rule:"grade", min:5, max:6, gender:"Girl"}
   ];
+  // "Play up": a child may also choose the next division above their own.
+  // Each division lists the divisions a child can play up from.
+  const PLAY_UP_FROM = {
+    "6U-TB":["4U-TB"], "8U-BB":["6U-TB"], "8U-SB":["6U-TB"],
+    "10U-BB":["8U-BB","8U-SB"], "10U-SB":["8U-BB","8U-SB"], "12U-BB":["10U-BB","10U-SB"], "12U-SB":["10U-BB","10U-SB"],
+    "BK-B12":["BK-45"], "BK-G12":["BK-45"], "BK-B34":["BK-B12"], "BK-G34":["BK-G12"], "BK-B56":["BK-B34"], "BK-G56":["BK-G34"]
+  };
   const GRADES = [["-1","Not in school yet"],["0","Pre-K / Kindergarten"],["1","1st"],["2","2nd"],["3","3rd"],["4","4th"],["5","5th"],["6","6th"],["7","7th or older"]];
   const SHIRTS = ["Youth XS","Youth S","Youth M","Youth L","Youth XL","Adult S","Adult M"];
   const STEP_NAMES = ["Family","Players","Emergency","Waivers","Pay"];
@@ -436,12 +443,19 @@ body>header::after{z-index:1}
     if(c.getMonth()<b.getMonth()||(c.getMonth()===b.getMonth()&&c.getDate()<b.getDate())) a--;
     return a;
   }
-  function eligible(d,p){
+  function ownDivision(d,p){
     if(d.rule==="age"){ const a=ageOn(p.dob); return a!==null && a>=d.min && a<=d.max; }
     if(p.grade===""||p.grade==null) return false;
     const g=+p.grade; if(g<d.min||g>d.max) return false;
     return !d.gender || d.gender===p.gender;
   }
+  // Playing up: the child fits a division just below this one (and its boys/girls group, if it has one)
+  function playsUp(d,p){
+    if(ownDivision(d,p)) return false;
+    const from=PLAY_UP_FROM[d.id]||[];
+    return from.some(id=>ownDivision(divById(id),p)) && (!d.gender || d.gender===p.gender);
+  }
+  function eligible(d,p){ return ownDivision(d,p) || playsUp(d,p); }
   const blankPlayer = () => ({first:"",last:"",dob:"",gender:"",grade:"",shirt:"",req:"",divs:{}});
 
   // ---- Example family (demo only) ----
@@ -464,13 +478,13 @@ body>header::after{z-index:1}
       const progs = openProgs().map(pr=>{
         const opts = DIVISIONS.filter(d=>d.prog===pr.id).map(d=>{
           const ok=eligible(d,p);
-          const sub = d.rule==="age" ? `Ages ${d.min}–${d.max}` : (d.gender? d.gender+"s":"Coed");
+          const sub = (d.rule==="age" ? `Ages ${d.min}–${d.max}` : (d.gender? d.gender+"s":"Coed")) + (playsUp(d,p) ? " · Playing up" : "");
           return `<label class="div-opt"><input type="radio" name="div-${pr.id}-${i}" value="${d.id}" ${p.divs[pr.id]===d.id?"checked":""} ${ok?"":"disabled"} data-i="${i}" data-prog="${pr.id}"><span><b>${d.name}</b><small>${sub} · ${money(pr.fee)}</small></span></label>`;
         }).join("");
         const none = `<label class="div-opt"><input type="radio" name="div-${pr.id}-${i}" value="" ${!p.divs[pr.id]?"checked":""} data-i="${i}" data-prog="${pr.id}"><span><b>Not playing</b><small>Skip this sport</small></span></label>`;
         return `<div class="prog"><h4>Division</h4><div class="divs" role="radiogroup" aria-label="Division for child ${i+1}">${openProgs().length>1?none:""}${opts}</div></div>`;
       }).join("");
-      const ageNote = age===null ? "Enter a birth date to see age-based divisions." : `Age ${age} on ${CUTOFF_LABEL}.`;
+      const ageNote = age===null ? "Enter a birth date to see age-based divisions." : `Age ${age} on ${CUTOFF_LABEL}. You can also choose one division up to play up.`;
       return `<div class="player">
         <div class="player-head"><h3>Child ${i+1}</h3>${players.length>1?`<button type="button" class="btn link" data-remove="${i}">Remove</button>`:""}</div>
         <div class="row">
@@ -584,7 +598,7 @@ body>header::after{z-index:1}
       family:{parentFirst:v("g-first"),parentLast:v("g-last"),email:v("g-email"),phone:v("g-phone"),address:v("g-addr"),city:v("g-city"),state:v("g-state"),zip:v("g-zip"),
         secondParent:v("g2-name"),volunteer:c("g-volunteer")?"Yes":"",emergencyName:v("e-name"),emergencyPhone:v("e-phone"),emergencyRelation:v("e-rel"),
         doctor:v("m-doc"),insurance:v("m-ins"),medicalNotes:v("m-notes"),photoRelease:c("w-photo")?"Yes":"No",signedBy:v("w-sign"),signedDate:v("w-date")},
-      registrations:entries().map(x=>({program:x.prog.id,programName:x.prog.name,division:x.d.name,divisionId:x.d.id,
+      registrations:entries().map(x=>({program:x.prog.id,programName:x.prog.name,division:x.d.name+(playsUp(x.d,x.p)?" (playing up)":""),divisionId:x.d.id,
         playerFirst:x.p.first.trim(),playerLast:x.p.last.trim(),dob:x.p.dob,gender:x.p.gender,grade:gradeLabel(x.p.grade),
         ageOnCutoff:ageOn(x.p.dob),shirt:x.p.shirt,request:x.p.req.trim(),fee:x.prog.fee}))
     };
