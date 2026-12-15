@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coach &amp; Volunteer Sign-Up | Johnny Cake Park Foundation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: the registration page's scoreboard header over one short card, so it reads as part of the same site. */
+:root{
+  --ink:#14213a; --paper:#f4f6f9; --card:#ffffff; --line:#d5dbe5; --muted:#5a6578;
+  --accent:#f2b705; --accent-ink:#14213a; --field:#2e7d4f; --bad:#b3261e; --chip:#e8edf5;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Source Sans 3","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ink:#e7ecf4; --paper:#0e1522; --card:#162033; --line:#2c3a52; --muted:#9aa7bd;
+    --accent:#f5c431; --field:#5cc28a; --bad:#ff8a80; --chip:#1f2b42; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#e7ecf4; --paper:#0e1522; --card:#162033; --line:#2c3a52; --muted:#9aa7bd;
+  --accent:#f5c431; --field:#5cc28a; --bad:#ff8a80; --chip:#1f2b42; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+h1,h2{font-family:var(--display);letter-spacing:.02em;text-wrap:balance;margin:0;text-transform:uppercase}
+.wrap{max-width:620px;margin:0 auto;padding:0 16px}
+header{background:#14213a;color:#fff;padding:22px 0 26px}
+header .wrap{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-family:var(--display);color:#f2b705;text-transform:uppercase;letter-spacing:.12em;font-size:14px}
+header h1{font-size:clamp(28px,6vw,40px)}
+header p{margin:0;color:#c7d0de}
+.demo{background:var(--chip);border:1px dashed var(--line);border-radius:10px;padding:10px 14px;margin:18px 0 0;font-size:15px;color:var(--muted)}
+.demo strong{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0 40px}
+h2{font-size:24px;margin-bottom:4px}
+.lede{color:var(--muted);margin:0 0 16px}
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+label{font-weight:600;font-size:14px}
+.opt{font-weight:400;color:var(--muted)}
+input[type=email],input[type=text]{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}
+.invalid{border-color:var(--bad)!important}
+.err{color:var(--bad);font-size:13px}
+.sports{display:grid;gap:8px;margin:4px 0 0}
+.sport{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:10px;padding:12px 14px;cursor:pointer;background:var(--paper)}
+.sport input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--field)}
+.sport b{font-family:var(--display);font-size:20px;letter-spacing:.02em;display:block;line-height:1.1}
+.sport small{color:var(--muted);font-size:14px}
+.sport .now{color:var(--field);font-weight:700}
+.btn{font:inherit;font-weight:700;border-radius:8px;padding:11px 20px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.btn[disabled]{opacity:.6;cursor:wait}
+.fine{font-size:13px;color:var(--muted);margin:12px 0 0}
+.done{text-align:center;padding:10px 0}
+.done h2{color:var(--field)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style id="jcpf-theme">
+/* Matches the playmansfield.com homepage: maroon, navy, cream; Barlow Condensed + DM Sans */
+:root{--ink:#1b2433 !important;--paper:#f7f4ef !important;--card:#ffffff !important;--line:#e7e0d6 !important;--muted:#5b6474 !important;
+ --accent:#9e3434 !important;--accent-ink:#ffffff !important;--field:#2e7d4f !important;--bad:#b3261e !important;--chip:#f1ebe2 !important;
+ --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif !important;--body:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif !important;color-scheme:light !important}
+body{background:var(--paper)}
+.jc-top{background:#fff;border-bottom:3px solid #9e3434}
+.jc-top .jc-in{max-width:1180px;margin:0 auto;padding:0 20px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.jc-brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:#1b2433}
+.jc-brand img{width:36px;height:36px;object-fit:contain}
+.jc-brand span{font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:.04em;text-transform:uppercase;margin-left:6px}
+.jc-home{font-weight:700;color:#9e3434;text-decoration:none;border-bottom:2px solid #9e3434;padding-bottom:2px;font-size:15px}
+body>header{position:relative;background:#9e3434 !important;color:#fff;padding-bottom:26px !important}
+body>header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 18px,transparent 18px 30px)}
+body>header.board{padding-bottom:8px !important}
+body>header .eyebrow{color:#fbe3e3 !important;letter-spacing:.18em}
+body>header h1{font-weight:700;letter-spacing:.005em}
+body>header p{color:#fbeaea !important}
+.tab{color:#fbe3e3}
+.tab[aria-selected="true"]{background:var(--paper);color:var(--ink)}
+.btn.primary,.btn{box-shadow:0 3px 0 #7d2424}
+.btn.primary:hover,.btn:hover{filter:brightness(1.08)}
+.card{border-radius:10px;box-shadow:0 2px 10px rgba(27,36,51,.06)}
+h2{font-weight:700}
+.org-foot{background:#1b2433;color:#cfd5df !important;border-top:0 !important;margin-top:24px}
+.org-foot strong{color:#fff !important;font-weight:500 !important}
+.org-foot a{color:#cfd5df}
+@media (max-width:560px){.jc-brand span{font-size:15px}.jc-brand img{width:30px;height:30px}}
+</style>
+<style id="jcpf-photos">
+/* Ballfield photos behind the page, like the homepage */
+html{background:#f7f4ef}
+body{background:transparent !important;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(255,255,255,.88),rgba(255,255,255,.88)),url(/img/mission.webp) center/cover no-repeat}
+body>header{background:#9e3434 url(/img/hero.webp) center/cover no-repeat !important;overflow:hidden}
+body>header::before{content:"";position:absolute;inset:0;background:rgba(158,52,52,.80)}
+body>header>*{position:relative;z-index:1}
+body>header::after{z-index:1}
+.jc-top{position:relative;z-index:2}
+</style>
+<style>
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:0 14px}
+@media (max-width:560px){.row2,.row3{grid-template-columns:1fr}}
+.divs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;margin-top:6px}
+.divs h4{grid-column:1/-1;margin:8px 0 2px;font-family:var(--display);font-size:18px;letter-spacing:.02em}
+label.check{display:flex;gap:8px;align-items:flex-start;font-weight:400}
+label.check input{margin-top:3px}
+.f input[type=date]{max-width:220px}
+</style>
+<meta name="robots" content="noindex,nofollow">
+</head><body>
+<div style="background:#fff3cd;border-bottom:2px solid #e0b100;color:#5c4400;padding:10px 16px;text-align:center;font-size:15px;position:relative;z-index:3"><strong>TEST PAGE — not linked from the site.</strong> Sign-ups here go to the <strong>TEST</strong> tab of the Coaches &amp; Volunteers Sheet.</div>
+
+<div class="jc-top"><div class="jc-in"><a class="jc-brand" href="/"><img src="/img/shield-baseball.webp" alt="Mansfield Youth Baseball and Softball"><img src="/img/shield-basketball.webp" alt="Mansfield Youth Basketball"><span>Johnny Cake Park Foundation</span></a><a class="jc-home" href="/">Home</a></div></div>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Johnny Cake Park Foundation · Mansfield, AR</div>
+    <h1>Coach &amp; volunteer sign-up</h1>
+    <p>Help with Mansfield Youth Baseball and Softball or Mansfield Youth Basketball. You don't need to have a child playing.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="card">
+    <form id="form" novalidate>
+      <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <div class="f">
+        <label id="sports-label">I'd like to help with</label>
+        <div class="sports" id="sports" role="group" aria-labelledby="sports-label">
+          <label class="sport"><input type="checkbox" value="baseball"><span><b>Baseball &amp; Softball</b><small>Bambino, tee ball, baseball and softball</small></span></label>
+          <label class="sport"><input type="checkbox" value="basketball"><span><b>Basketball</b><small>Ages 4–5 through 6th grade</small></span></label>
+        </div>
+        <div class="err" id="sports-err"></div>
+      </div>
+      <div class="f" id="divs-f" hidden>
+        <label>Which age groups or grades would you like to coach? <span class="opt">(check any)</span></label>
+        <div class="divs" id="divs"></div>
+      </div>
+      <div class="f"><label for="name">Full legal name</label><input id="name" data-req autocomplete="name"><div class="err"></div></div>
+      <div class="f"><label for="dob">Date of birth</label><input id="dob" type="date" data-req><div class="err"></div></div>
+      <div class="row2">
+        <div class="f"><label for="email">Email</label><input id="email" type="email" data-req autocomplete="email"><div class="err"></div></div>
+        <div class="f"><label for="phone">Cell phone</label><input id="phone" type="tel" data-req autocomplete="tel"><div class="err"></div></div>
+      </div>
+      <div class="f"><label for="addr">Street address</label><input id="addr" data-req autocomplete="street-address"><div class="err"></div></div>
+      <div class="row3">
+        <div class="f"><label for="city">City</label><input id="city" data-req value="Mansfield"><div class="err"></div></div>
+        <div class="f"><label for="state">State</label><input id="state" data-req value="AR"><div class="err"></div></div>
+        <div class="f"><label for="zip">ZIP</label><input id="zip" data-req inputmode="numeric"><div class="err"></div></div>
+      </div>
+      <div class="f"><label for="kids">Your child or children playing <span class="opt">(optional)</span></label><input id="kids" placeholder="Name and division, if you have a child signing up"></div>
+      <p class="fine">All coaches and volunteers must pass a background check before working with players.</p>
+      <div class="f"><label class="check"><input type="checkbox" id="consent"> I consent to a background check by Johnny Cake Park Foundation, Inc. as a condition of coaching or volunteering. I understand I may be contacted for more information to complete it.</label><div class="err" id="consent-err"></div></div>
+      <button type="submit" class="btn" id="submit">Sign up to help</button>
+      <div class="err" id="submit-err"></div>
+    </form>
+
+    <div class="done" id="done" hidden>
+      <h2>Thank you!</h2>
+      <p id="done-msg">We got your sign-up. A board member will contact you about next steps, including the background check.</p>
+      <button type="button" class="btn" id="again">Sign up another person</button>
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+  // Same Google script as the sport sign-ups; it adds a row to the "MYA Coaches & Volunteers" Sheet.
+  const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbzqvJne-Gt9oL3awRZg3WJlkJE-VkO87d_og6js3pZ1fbHVHtCUL6D7IEqcBqVDWKEVhA/exec";
+  const TEST = /\/test-/.test(location.pathname);   // the test copy sends to the TEST tab
+  const DIVS = {
+    baseball: ["4U Bambino","6U Tee Ball","8U Baseball","8U Softball","10U Baseball","10U Softball","12U Baseball","12U Softball","14U Baseball","14U Softball"],
+    basketball: ["Coed Ages 4–5","Boys 1st–2nd Grade","Girls 1st–2nd Grade","Boys 3rd–4th Grade","Girls 3rd–4th Grade","Boys 5th–6th Grade","Girls 5th–6th Grade"]
+  };
+  const NAMES = {baseball:"Baseball & Softball", basketball:"Basketball"};
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const picked = () => [...document.querySelectorAll("#sports input:checked")].map(i=>i.value);
+
+  function renderDivs(){
+    const keep = new Set([...document.querySelectorAll("#divs input:checked")].map(i=>i.value));
+    const ps = picked();
+    $("#divs-f").hidden = !ps.length;
+    $("#divs").innerHTML = ps.map(p=>`<h4>${NAMES[p]}</h4>` + DIVS[p].map(d=>{
+      const v = (ps.length>1 ? NAMES[p]+": " : "") + d;
+      return `<label class="check"><input type="checkbox" value="${esc(v)}" ${keep.has(v)?"checked":""}> ${esc(d)}</label>`;
+    }).join("")).join("") + (ps.length ? ["Wherever needed","Volunteer only (not coaching)"].map(v=>`<label class="check"><input type="checkbox" value="${v}" ${keep.has(v)?"checked":""}> ${v}</label>`).join("") : "");
+  }
+  $("#sports").addEventListener("change", renderDivs);
+
+  function setErr(el,msg){ const e=el.closest(".f").querySelector(".err"); if(e) e.textContent=msg||""; el.classList.toggle("invalid",!!msg); }
+  $("#form").addEventListener("submit", async e=>{
+    e.preventDefault();
+    let ok=true, first=null;
+    document.querySelectorAll("[data-req]").forEach(el=>{
+      let msg = el.value.trim() ? "" : "Required";
+      if(!msg && el.type==="email" && !/^\S+@\S+\.\S+$/.test(el.value)) msg="Enter an email like name@example.com";
+      setErr(el,msg); if(msg){ ok=false; first=first||el; }
+    });
+    $("#sports-err").textContent = picked().length ? "" : "Pick at least one sport.";
+    if(!picked().length){ ok=false; first=first||$("#sports input"); }
+    $("#consent-err").textContent = $("#consent").checked ? "" : "Please check to continue";
+    if(!$("#consent").checked){ ok=false; first=first||$("#consent"); }
+    if(!ok){ first.focus(); return; }
+    const v = id => $("#"+id).value.trim();
+    const payload = { kind:"volunteer", test:TEST, website:$("#website").value,
+      volunteer:{ sports:picked(), name:v("name"), dob:v("dob"), email:v("email"), phone:v("phone"), address:v("addr"), city:v("city"), state:v("state"), zip:v("zip"),
+        players:v("kids"), divisions:[...document.querySelectorAll("#divs input:checked")].map(i=>i.value).join(", "),
+        consent:"Yes – "+new Date().toLocaleDateString("en-US") } };
+    const btn=$("#submit"); btn.disabled=true; btn.textContent="Sending…"; $("#submit-err").textContent="";
+    try{
+      await fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+      $("#form").hidden=true; $("#done").hidden=false; window.scrollTo({top:0});
+    }catch(err){
+      $("#submit-err").textContent="We couldn't send your sign-up. Check your internet connection and try again.";
+    }finally{ btn.disabled=false; btn.textContent="Sign up to help"; }
+  });
+  $("#again").addEventListener("click",()=>{ $("#form").reset(); renderDivs(); $("#done").hidden=true; $("#form").hidden=false; });
+})();
+</script>
+<footer class="org-foot">
+  <div class="wrap">
+    <p><strong>Mansfield Youth Baseball and Softball</strong> and <strong>Mansfield Youth Basketball</strong> are programs of <strong>Johnny Cake Park Foundation, Inc.</strong>, a 501(c)(3) nonprofit organization.</p>
+    <p><span class="org-ein" hidden>EIN <span id="org-ein"></span> &middot; </span>323 S Main Ave, Mansfield, AR 72944 &middot; <a href="mailto:athletics@playmansfield.com">athletics@playmansfield.com</a></p>
+  </div>
+</footer>
+<style>
+.org-foot{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:18px 0 28px;text-align:center}
+.org-foot p{margin:4px 0}.org-foot strong{color:var(--ink);font-weight:600}.org-foot a{color:inherit}
+</style>
+<script>(function(){var EIN="42-1822301";if(EIN){document.getElementById("org-ein").textContent=EIN;document.querySelector(".org-ein").hidden=false;}})();</script>
+</body>
+</html>
