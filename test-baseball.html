@@ -490,19 +490,30 @@ body>header::after{z-index:1}
   }
 
   // ---- Players step ----
+  // Divisions and the age note depend on birth date, grade and gender. They are redrawn on their own
+  // so the birth date picker isn't rebuilt while a parent is using it.
+  function progsHtml(p,i){
+    return openProgs().map(pr=>{
+      const opts = DIVISIONS.filter(d=>d.prog===pr.id).map(d=>{
+        const ok=eligible(d,p);
+        const sub = (d.rule==="age" ? `Ages ${d.min}–${d.max}` : (d.gender? d.gender+"s":"Coed")) + (playsUp(d,p) ? " · Playing up" : "");
+        return `<label class="div-opt"><input type="radio" name="div-${pr.id}-${i}" value="${d.id}" ${p.divs[pr.id]===d.id?"checked":""} ${ok?"":"disabled"} data-i="${i}" data-prog="${pr.id}"><span><b>${d.name}</b><small>${sub} · ${money(pr.fee)}</small></span></label>`;
+      }).join("");
+      const none = `<label class="div-opt"><input type="radio" name="div-${pr.id}-${i}" value="" ${!p.divs[pr.id]?"checked":""} data-i="${i}" data-prog="${pr.id}"><span><b>Not playing</b><small>Skip this sport</small></span></label>`;
+      return `<div class="prog"><h4>Division</h4><div class="divs" role="radiogroup" aria-label="Division for child ${i+1}">${openProgs().length>1?none:""}${opts}</div></div>`;
+    }).join("");
+  }
+  function ageNoteText(p){
+    const age=ageOn(p.dob);
+    return age===null ? "Enter a birth date to see age-based divisions." : `Age ${age} on ${CUTOFF_LABEL}. Divisions marked “Playing up” are one level above your child’s own.`;
+  }
+  function refreshPlayer(i){
+    const p=players[i], d=document.getElementById(`p${i}-progs`), h=document.getElementById(`p${i}-hint`);
+    if(d) d.innerHTML=progsHtml(p,i); if(h) h.textContent=ageNoteText(p);
+  }
   function renderPlayers(){
     $("#players").innerHTML = players.map((p,i)=>{
-      const age=ageOn(p.dob);
-      const progs = openProgs().map(pr=>{
-        const opts = DIVISIONS.filter(d=>d.prog===pr.id).map(d=>{
-          const ok=eligible(d,p);
-          const sub = (d.rule==="age" ? `Ages ${d.min}–${d.max}` : (d.gender? d.gender+"s":"Coed")) + (playsUp(d,p) ? " · Playing up" : "");
-          return `<label class="div-opt"><input type="radio" name="div-${pr.id}-${i}" value="${d.id}" ${p.divs[pr.id]===d.id?"checked":""} ${ok?"":"disabled"} data-i="${i}" data-prog="${pr.id}"><span><b>${d.name}</b><small>${sub} · ${money(pr.fee)}</small></span></label>`;
-        }).join("");
-        const none = `<label class="div-opt"><input type="radio" name="div-${pr.id}-${i}" value="" ${!p.divs[pr.id]?"checked":""} data-i="${i}" data-prog="${pr.id}"><span><b>Not playing</b><small>Skip this sport</small></span></label>`;
-        return `<div class="prog"><h4>Division</h4><div class="divs" role="radiogroup" aria-label="Division for child ${i+1}">${openProgs().length>1?none:""}${opts}</div></div>`;
-      }).join("");
-      const ageNote = age===null ? "Enter a birth date to see age-based divisions." : `Age ${age} on ${CUTOFF_LABEL}. Divisions marked “Playing up” are one level above your child’s own.`;
+      const progs = progsHtml(p,i), ageNote = ageNoteText(p);
       return `<div class="player">
         <div class="player-head"><h3>Child ${i+1}</h3>${players.length>1?`<button type="button" class="btn link" data-remove="${i}">Remove</button>`:""}</div>
         <div class="row">
@@ -510,14 +521,14 @@ body>header::after{z-index:1}
           <div class="f"><label for="p${i}-last">Last name</label><input id="p${i}-last" value="${esc(p.last)}" data-i="${i}" data-k="last"></div>
         </div>
         <div class="row">
-          <div class="f"><label for="p${i}-dob">Birth date</label><input id="p${i}-dob" type="date" value="${esc(p.dob)}" data-i="${i}" data-k="dob" data-rerender><div class="hint">${ageNote}</div></div>
+          <div class="f"><label for="p${i}-dob">Birth date</label><input id="p${i}-dob" type="date" value="${esc(p.dob)}" data-i="${i}" data-k="dob" data-rerender><div class="hint" id="p${i}-hint">${ageNote}</div></div>
           <div class="f"><label for="p${i}-gender">Boy or girl</label><select id="p${i}-gender" data-i="${i}" data-k="gender" data-rerender><option value="">Choose</option>${["Boy","Girl"].map(g=>`<option ${p.gender===g?"selected":""}>${g}</option>`).join("")}</select></div>
         </div>
         <div class="row">
           <div class="f"><label for="p${i}-grade">School grade this year</label><select id="p${i}-grade" data-i="${i}" data-k="grade" data-rerender><option value="">Choose</option>${GRADES.map(([v,l])=>`<option value="${v}" ${p.grade===v?"selected":""}>${l}</option>`).join("")}</select></div>
           <div class="f"><label for="p${i}-shirt">Shirt size</label><select id="p${i}-shirt" data-i="${i}" data-k="shirt"><option value="">Choose</option>${SHIRTS.map(s=>`<option ${p.shirt===s?"selected":""}>${s}</option>`).join("")}</select></div>
         </div>
-        ${progs}
+        <div id="p${i}-progs">${progs}</div>
         <div class="f" style="margin-top:12px"><label for="p${i}-req">Coach or teammate request <span class="opt">(optional, not guaranteed)</span></label><input id="p${i}-req" value="${esc(p.req)}" data-i="${i}" data-k="req"></div>
         <div class="err" id="p${i}-err"></div>
       </div>`;
@@ -530,7 +541,7 @@ body>header::after{z-index:1}
     players[i][k]=t.value;
     if(t.hasAttribute("data-rerender")){
       Object.keys(players[i].divs).forEach(pr=>{ const d=divById(players[i].divs[pr]); if(d && !eligible(d,players[i])) players[i].divs[pr]=""; });
-      const id=t.id; renderPlayers(); const el=document.getElementById(id); if(el) el.focus();
+      refreshPlayer(+i);
     }
     renderFees();
   }
