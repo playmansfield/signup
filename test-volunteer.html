@@ -146,7 +146,7 @@ label.check input{margin-top:3px}
         <div class="divs" id="divs"></div>
       </div>
       <div class="f"><label for="name">Full legal name</label><input id="name" data-req autocomplete="name"><div class="err"></div></div>
-      <div class="f"><label for="dob">Date of birth</label><input id="dob" type="date" max="2010-12-31" data-req><div class="err"></div></div>
+      <div class="f"><label for="dob">Date of birth</label><input id="dob" type="date" data-req><div class="err"></div></div>
       <div class="row2">
         <div class="f"><label for="email">Email</label><input id="email" type="email" data-req autocomplete="email"><div class="err"></div></div>
         <div class="f"><label for="phone">Cell phone</label><input id="phone" type="tel" data-req autocomplete="tel"><div class="err"></div></div>
@@ -203,6 +203,9 @@ label.check input{margin-top:3px}
       return (p!=="any" && ps.length>1) ? NAMES[p]+": "+d : d;
     }).join(", ");
   }
+  // Coaches and volunteers must be 18 or older
+  const ADULT_MAX = (()=>{ const d=new Date(); d.setFullYear(d.getFullYear()-18); return d.toISOString().slice(0,10); })();
+  $("#dob").max = ADULT_MAX;
   $("#sports").addEventListener("change", renderDivs);
 
   function setErr(el,msg){ const e=el.closest(".f").querySelector(".err"); if(e) e.textContent=msg||""; el.classList.toggle("invalid",!!msg); }
@@ -214,6 +217,7 @@ label.check input{margin-top:3px}
       if(!msg && el.type==="email" && !/^\S+@\S+\.\S+$/.test(el.value)) msg="Enter an email like name@example.com";
       setErr(el,msg); if(msg){ ok=false; first=first||el; }
     });
+    if($("#dob").value && $("#dob").value > ADULT_MAX){ setErr($("#dob"),"Coaches and volunteers must be 18 or older."); ok=false; first=first||$("#dob"); }
     $("#sports-err").textContent = picked().length ? "" : "Pick at least one sport.";
     if(!picked().length){ ok=false; first=first||$("#sports input"); }
     $("#consent-err").textContent = $("#consent").checked ? "" : "Please check to continue";
