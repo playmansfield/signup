@@ -382,6 +382,8 @@ body>header::after{z-index:1}
     {id:"10U-SB", prog:"baseball", name:"10U Softball", rule:"age",   min:9,  max:10},
     {id:"12U-BB", prog:"baseball", name:"12U Baseball", rule:"age",   min:11, max:12},
     {id:"12U-SB", prog:"baseball", name:"12U Softball", rule:"age",   min:11, max:12},
+    {id:"14U-BB", prog:"baseball", name:"14U Baseball", rule:"age",   min:13, max:14},
+    {id:"14U-SB", prog:"baseball", name:"14U Softball", rule:"age",   min:13, max:14},
     {id:"BK-45",  prog:"basketball", name:"Coed Ages 4–5",       rule:"age",   min:4, max:5},
     {id:"BK-B12", prog:"basketball", name:"Boys 1st–2nd Grade",  rule:"grade", min:1, max:2, gender:"Boy"},
     {id:"BK-G12", prog:"basketball", name:"Girls 1st–2nd Grade", rule:"grade", min:1, max:2, gender:"Girl"},
@@ -395,10 +397,11 @@ body>header::after{z-index:1}
   const PLAY_UP_FROM = {
     // No playing up out of 4U Bambino or 6U Tee Ball.
     "10U-BB":["8U-BB","8U-SB"], "10U-SB":["8U-BB","8U-SB"], "12U-BB":["10U-BB","10U-SB"], "12U-SB":["10U-BB","10U-SB"],
+    "14U-BB":["12U-BB","12U-SB"], "14U-SB":["12U-BB","12U-SB"],
     "BK-B12":["BK-45"], "BK-G12":["BK-45"], "BK-B34":["BK-B12"], "BK-G34":["BK-G12"], "BK-B56":["BK-B34"], "BK-G56":["BK-G34"]
   };
   const GRADES = [["-1","Not in school yet"],["0","Pre-K / Kindergarten"],["1","1st"],["2","2nd"],["3","3rd"],["4","4th"],["5","5th"],["6","6th"],["7","7th or older"]];
-  const SHIRTS = ["Youth XS","Youth S","Youth M","Youth L","Youth XL","Adult S","Adult M"];
+  const SHIRTS = ["Youth XS","Youth S","Youth M","Youth L","Youth XL","Adult S","Adult M","Adult L","Adult XL"];
   const STEP_NAMES = ["Family","Players","Emergency","Waivers","Pay"];
   // ==========================
 
