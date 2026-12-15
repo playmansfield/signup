@@ -60,6 +60,8 @@ input[type=email],input[type=text]{font:inherit;color:var(--ink);background:var(
 a{color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
+input[type=date]{min-height:42px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -144,7 +146,7 @@ label.check input{margin-top:3px}
         <div class="divs" id="divs"></div>
       </div>
       <div class="f"><label for="name">Full legal name</label><input id="name" data-req autocomplete="name"><div class="err"></div></div>
-      <div class="f"><label for="dob">Date of birth</label><input id="dob" type="date" data-req><div class="err"></div></div>
+      <div class="f"><label for="dob">Date of birth</label><input id="dob" type="date" max="2010-12-31" data-req><div class="err"></div></div>
       <div class="row2">
         <div class="f"><label for="email">Email</label><input id="email" type="email" data-req autocomplete="email"><div class="err"></div></div>
         <div class="f"><label for="phone">Cell phone</label><input id="phone" type="tel" data-req autocomplete="tel"><div class="err"></div></div>
@@ -184,14 +186,22 @@ label.check input{margin-top:3px}
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const picked = () => [...document.querySelectorAll("#sports input:checked")].map(i=>i.value);
 
+  // Each box has a fixed key (sport|division), so ticks survive when a second sport is checked or unchecked.
   function renderDivs(){
-    const keep = new Set([...document.querySelectorAll("#divs input:checked")].map(i=>i.value));
+    const keep = new Set([...document.querySelectorAll("#divs input:checked")].map(i=>i.dataset.key));
     const ps = picked();
     $("#divs-f").hidden = !ps.length;
-    $("#divs").innerHTML = ps.map(p=>`<h4>${NAMES[p]}</h4>` + DIVS[p].map(d=>{
-      const v = (ps.length>1 ? NAMES[p]+": " : "") + d;
-      return `<label class="check"><input type="checkbox" value="${esc(v)}" ${keep.has(v)?"checked":""}> ${esc(d)}</label>`;
-    }).join("")).join("") + (ps.length ? ["Wherever needed","Volunteer only (not coaching)"].map(v=>`<label class="check"><input type="checkbox" value="${v}" ${keep.has(v)?"checked":""}> ${v}</label>`).join("") : "");
+    const box = (key,label) => `<label class="check"><input type="checkbox" data-key="${esc(key)}" ${keep.has(key)?"checked":""}> ${esc(label)}</label>`;
+    $("#divs").innerHTML = ps.map(p=>`<h4>${NAMES[p]}</h4>` + DIVS[p].map(d=>box(p+"|"+d, d)).join("")).join("")
+      + (ps.length ? ["Wherever needed","Volunteer only (not coaching)"].map(v=>box("any|"+v, v)).join("") : "");
+  }
+  // "Baseball & Softball: 10U Baseball" when both sports are picked, so the script can split them by sport
+  function pickedDivisions(){
+    const ps = picked();
+    return [...document.querySelectorAll("#divs input:checked")].map(i=>{
+      const [p,d] = i.dataset.key.split("|");
+      return (p!=="any" && ps.length>1) ? NAMES[p]+": "+d : d;
+    }).join(", ");
   }
   $("#sports").addEventListener("change", renderDivs);
 
@@ -212,7 +222,7 @@ label.check input{margin-top:3px}
     const v = id => $("#"+id).value.trim();
     const payload = { kind:"volunteer", test:TEST, website:$("#website").value,
       volunteer:{ sports:picked(), name:v("name"), dob:v("dob"), email:v("email"), phone:v("phone"), address:v("addr"), city:v("city"), state:v("state"), zip:v("zip"),
-        players:v("kids"), divisions:[...document.querySelectorAll("#divs input:checked")].map(i=>i.value).join(", "),
+        players:v("kids"), divisions:pickedDivisions(),
         consent:"Yes – "+new Date().toLocaleDateString("en-US") } };
     const btn=$("#submit"); btn.disabled=true; btn.textContent="Sending…"; $("#submit-err").textContent="";
     try{
