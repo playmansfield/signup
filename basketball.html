@@ -374,7 +374,7 @@ body>header::after{z-index:1}
     {id:"basketball", name:"Basketball",          open:true, fee:60}
   ];
   const DIVISIONS = [
-    {id:"4U-TB",  prog:"baseball", name:"4U T-Ball",    rule:"age",   min:3,  max:4},
+    {id:"4U-TB",  prog:"baseball", name:"4U Bambino",   rule:"age",   min:3,  max:4},
     {id:"6U-TB",  prog:"baseball", name:"6U Tee Ball",  rule:"age",   min:5,  max:6},
     {id:"8U-BB",  prog:"baseball", name:"8U Baseball",  rule:"age",   min:7,  max:8},
     {id:"8U-SB",  prog:"baseball", name:"8U Softball",  rule:"age",   min:7,  max:8},
@@ -393,7 +393,7 @@ body>header::after{z-index:1}
   // "Play up": a child may also choose the next division above their own.
   // Each division lists the divisions a child can play up from.
   const PLAY_UP_FROM = {
-    "6U-TB":["4U-TB"], "8U-BB":["6U-TB"], "8U-SB":["6U-TB"],
+    // No playing up out of 4U Bambino or 6U Tee Ball.
     "10U-BB":["8U-BB","8U-SB"], "10U-SB":["8U-BB","8U-SB"], "12U-BB":["10U-BB","10U-SB"], "12U-SB":["10U-BB","10U-SB"],
     "BK-B12":["BK-45"], "BK-G12":["BK-45"], "BK-B34":["BK-B12"], "BK-G34":["BK-G12"], "BK-B56":["BK-B34"], "BK-G56":["BK-G34"]
   };
@@ -424,7 +424,7 @@ body>header::after{z-index:1}
   PROGRAMS.forEach(p=>p.open = p.id===SPORT);
   const ACTIVE = PROGRAMS.find(p=>p.id===SPORT);
   const TEXT = {
-    baseball:{title:`${SEASONS.baseball} Baseball & Softball Registration`, sub:"T-Ball, Baseball and Softball. One form for every child in the family.",
+    baseball:{title:`${SEASONS.baseball} Baseball & Softball Registration`, sub:"Bambino, Tee Ball, Baseball and Softball. One form for every child in the family.",
       lede:`Add each child, then choose their division. Divisions go by age on <b>${CUTOFF_LABEL}</b>.`, sports:"baseball, softball and T-ball"},
     basketball:{title:`${SEASONS.basketball} Basketball Registration`, sub:"Coed ages 4–5, then boys and girls through 6th grade. One form for every child in the family.",
       lede:`Add each child, then choose their division. The coed 4–5 group goes by age on <b>${CUTOFF_LABEL}</b>. Other divisions go by school grade this school year.`, sports:"basketball"}
