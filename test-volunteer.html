@@ -107,6 +107,7 @@ body>header::after{z-index:1}
 .jc-top{position:relative;z-index:2}
 </style>
 <style>
+.vol-roles{display:flex;flex-wrap:wrap;gap:4px 18px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:0 14px}
 @media (max-width:560px){.row2,.row3{grid-template-columns:1fr}}
 .divs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;margin-top:6px}
@@ -141,8 +142,13 @@ label.check input{margin-top:3px}
         </div>
         <div class="err" id="sports-err"></div>
       </div>
+      <div class="f"><label>How would you like to help?</label><div class="vol-roles" id="roles">
+                <label class="check"><input type="checkbox" value="Head coach"> Head coach <span class="opt">(must be 18 or older)</span></label>
+                <label class="check"><input type="checkbox" value="Assistant coach"> Assistant coach</label>
+                <label class="check"><input type="checkbox" value="Volunteer"> Other volunteer help</label>
+              </div><div class="err" id="roles-err"></div></div>
       <div class="f" id="divs-f" hidden>
-        <label>Which age groups or grades would you like to coach? <span class="opt">(check any)</span></label>
+        <label>Which age groups or grades would you like to help with? <span class="opt">(check any)</span></label>
         <div class="divs" id="divs"></div>
       </div>
       <div class="f"><label for="name">Full legal name</label><input id="name" data-req autocomplete="name"><div class="err"></div></div>
@@ -193,7 +199,7 @@ label.check input{margin-top:3px}
     $("#divs-f").hidden = !ps.length;
     const box = (key,label) => `<label class="check"><input type="checkbox" data-key="${esc(key)}" ${keep.has(key)?"checked":""}> ${esc(label)}</label>`;
     $("#divs").innerHTML = ps.map(p=>`<h4>${NAMES[p]}</h4>` + DIVS[p].map(d=>box(p+"|"+d, d)).join("")).join("")
-      + (ps.length ? ["Wherever needed","Volunteer only (not coaching)"].map(v=>box("any|"+v, v)).join("") : "");
+      + (ps.length ? ["Wherever needed"].map(v=>box("any|"+v, v)).join("") : "");
   }
   // "Baseball & Softball: 10U Baseball" when both sports are picked, so the script can split them by sport
   function pickedDivisions(){
@@ -203,9 +209,9 @@ label.check input{margin-top:3px}
       return (p!=="any" && ps.length>1) ? NAMES[p]+": "+d : d;
     }).join(", ");
   }
-  // Coaches and volunteers must be 18 or older
+  // Head coaches must be 18 or older; assistant coaches and other volunteers have no age limit
   const ADULT_MAX = (()=>{ const d=new Date(); d.setFullYear(d.getFullYear()-18); return d.toISOString().slice(0,10); })();
-  $("#dob").max = ADULT_MAX;
+  $("#dob").max = new Date().toISOString().slice(0,10);
   $("#sports").addEventListener("change", renderDivs);
 
   function setErr(el,msg){ const e=el.closest(".f").querySelector(".err"); if(e) e.textContent=msg||""; el.classList.toggle("invalid",!!msg); }
@@ -217,7 +223,10 @@ label.check input{margin-top:3px}
       if(!msg && el.type==="email" && !/^\S+@\S+\.\S+$/.test(el.value)) msg="Enter an email like name@example.com";
       setErr(el,msg); if(msg){ ok=false; first=first||el; }
     });
-    if($("#dob").value && $("#dob").value > ADULT_MAX){ setErr($("#dob"),"Coaches and volunteers must be 18 or older."); ok=false; first=first||$("#dob"); }
+    const roles=[...document.querySelectorAll("#roles input:checked")].map(x=>x.value);
+    $("#roles-err").textContent = roles.length ? "" : "Choose at least one";
+    if(!roles.length){ ok=false; first=first||$("#roles input"); }
+    if(roles.includes("Head coach") && $("#dob").value && $("#dob").value > ADULT_MAX){ setErr($("#dob"),"Head coaches must be 18 or older."); ok=false; first=first||$("#dob"); }
     $("#sports-err").textContent = picked().length ? "" : "Pick at least one sport.";
     if(!picked().length){ ok=false; first=first||$("#sports input"); }
     $("#consent-err").textContent = $("#consent").checked ? "" : "Please check to continue";
@@ -226,7 +235,7 @@ label.check input{margin-top:3px}
     const v = id => $("#"+id).value.trim();
     const payload = { kind:"volunteer", test:TEST, website:$("#website").value,
       volunteer:{ sports:picked(), name:v("name"), dob:v("dob"), email:v("email"), phone:v("phone"), address:v("addr"), city:v("city"), state:v("state"), zip:v("zip"),
-        players:v("kids"), divisions:pickedDivisions(),
+        players:v("kids"), divisions:pickedDivisions(), role:[...document.querySelectorAll("#roles input:checked")].map(x=>x.value).join(", "),
         consent:"Yes – "+new Date().toLocaleDateString("en-US") } };
     const btn=$("#submit"); btn.disabled=true; btn.textContent="Sending…"; $("#submit-err").textContent="";
     try{
