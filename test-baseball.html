@@ -117,6 +117,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .closed{font-size:13px;color:var(--muted);font-style:italic}
 .sporttag{font-size:12px;font-weight:700;color:var(--muted)}
 .vol-box{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;margin-top:6px;background:var(--chip)}
+.vol-divs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px}
 .vol-note{margin:0 0 10px;font-size:14px;color:var(--muted)}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -222,6 +223,7 @@ body>header::after{z-index:1}
                 <div class="f"><label for="vol-name">Coach/volunteer full legal name</label><input id="vol-name" data-req autocomplete="name"><div class="err"></div></div>
                 <div class="f"><label for="vol-dob">Coach/volunteer date of birth</label><input id="vol-dob" type="date" data-req><div class="err"></div></div>
               </div>
+              <div class="f"><label>Which age groups or grades would you like to coach? <span class="opt">(check any)</span></label><div id="vol-divs" class="vol-divs"></div></div>
               <div class="f"><label class="check"><input type="checkbox" id="vol-consent" data-req-check> I consent to a background check by Johnny Cake Park Foundation, Inc. as a condition of coaching or volunteering. I understand I may be contacted for more information to complete it.</label><div class="err"></div></div>
             </div>
           </div>
@@ -532,7 +534,9 @@ body>header::after{z-index:1}
     }
     renderFees();
   }
-  // Coach/volunteer: ask for name, birth date and background check consent
+  // Coach/volunteer: ask for name, birth date, what they'd coach, and background check consent
+  $("#vol-divs").innerHTML = DIVISIONS.filter(d=>d.prog===SPORT).map(d=>d.name).concat(["Wherever needed","Volunteer only (not coaching)"])
+    .map(n=>`<label class="check"><input type="checkbox" value="${esc(n)}"> ${esc(n)}</label>`).join("");
   $("#g-volunteer").addEventListener("change",()=>{
     const on=$("#g-volunteer").checked; $("#vol-box").hidden=!on;
     if(on && !$("#vol-name").value.trim()) $("#vol-name").value=[$("#g-first").value.trim(),$("#g-last").value.trim()].filter(Boolean).join(" ");
@@ -620,6 +624,7 @@ body>header::after{z-index:1}
       family:{parentFirst:v("g-first"),parentLast:v("g-last"),email:v("g-email"),phone:v("g-phone"),address:v("g-addr"),city:v("g-city"),state:v("g-state"),zip:v("g-zip"),
         secondParent:v("g2-name"),volunteer:c("g-volunteer")?"Yes":"",
         volunteerName:c("g-volunteer")?v("vol-name"):"",volunteerDob:c("g-volunteer")?v("vol-dob"):"",
+        volunteerDivisions:c("g-volunteer")?[...document.querySelectorAll('#vol-divs input:checked')].map(x=>x.value).join(", "):"",
         backgroundCheckConsent:c("g-volunteer")&&c("vol-consent")?"Yes – "+new Date().toLocaleDateString("en-US"):"",emergencyName:v("e-name"),emergencyPhone:v("e-phone"),emergencyRelation:v("e-rel"),
         doctor:v("m-doc"),insurance:v("m-ins"),medicalNotes:v("m-notes"),photoRelease:c("w-photo")?"Yes":"No",signedBy:v("w-sign"),signedDate:v("w-date")},
       registrations:entries().map(x=>({program:x.prog.id,programName:x.prog.name,division:x.d.name+(playsUp(x.d,x.p)?" (playing up)":""),divisionId:x.d.id,
