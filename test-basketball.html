@@ -253,10 +253,6 @@ body>header::after{z-index:1}
               <div class="f"><label for="e-phone">Their phone</label><input id="e-phone" type="tel" data-req autocomplete="off"><div class="err"></div></div>
             </div>
             <div class="f"><label for="e-rel">Relationship to player</label><input id="e-rel" data-req><div class="err"></div></div>
-            <div class="row">
-              <div class="f"><label for="m-doc">Family doctor <span class="opt">(optional)</span></label><input id="m-doc"></div>
-              <div class="f"><label for="m-ins">Health insurance provider <span class="opt">(optional)</span></label><input id="m-ins"></div>
-            </div>
             <div class="f"><label for="m-notes">Allergies, medical conditions or medications coaches should know about <span class="opt">(list per child, or "None")</span></label><textarea id="m-notes" data-req></textarea><div class="err"></div></div>
           </div>
 
@@ -265,7 +261,7 @@ body>header::after{z-index:1}
             <p class="lede">Placeholder wording. The Foundation's attorney or insurer should supply the final text.</p>
             <div class="waiver">
               <h3>Release of liability <span class="tag">Required</span></h3>
-              <p>I understand that youth <span id="w-sports"></span> involve risk of injury. On behalf of my child(ren), I release Johnny Cake Park Foundation, its volunteers and the City of Mansfield from claims arising from participation, to the extent allowed by law.</p>
+              <p>I understand that youth <span id="w-sports"></span> involve risk of injury. On behalf of my child(ren), I release Johnny Cake Park Foundation, Inc. and its volunteers from claims arising from participation, to the extent allowed by law.</p>
               <label class="check"><input type="checkbox" id="w-liability" data-req-check> I agree</label><div class="err"></div>
             </div>
             <div class="waiver">
@@ -274,14 +270,9 @@ body>header::after{z-index:1}
               <label class="check"><input type="checkbox" id="w-medical" data-req-check> I agree</label><div class="err"></div>
             </div>
             <div class="waiver">
-              <h3>Concussion and sudden cardiac arrest information <span class="tag">Required</span></h3>
-              <p>I have read the concussion and cardiac arrest information sheet and reviewed it with my child. A player with a suspected concussion sits out until cleared in writing.</p>
-              <label class="check"><input type="checkbox" id="w-concussion" data-req-check> I have read and understand it</label><div class="err"></div>
-            </div>
-            <div class="waiver">
-              <h3>Photo release <span class="tag">Optional</span></h3>
-              <p>Team and action photos may appear on the park's Facebook page and website.</p>
-              <label class="check"><input type="checkbox" id="w-photo"> Yes, photos of my child may be used</label>
+              <h3>Parent and spectator code of conduct <span class="tag">Required</span></h3>
+              <p>I have read the <a href="/code-of-conduct" target="_blank" rel="noopener">Parent and Spectator Code of Conduct</a>. I agree to follow it and to share it with family members and guests who come to games and practices.</p>
+              <label class="check"><input type="checkbox" id="w-conduct" data-req-check> I agree</label><div class="err"></div>
             </div>
             <div class="row">
               <div class="f"><label for="w-sign">Type your full name to sign</label><input id="w-sign" data-req autocomplete="name" autocapitalize="words"><div class="err"></div></div>
@@ -697,7 +688,7 @@ body>header::after{z-index:1}
         volunteerRole:c("g-volunteer")?[...document.querySelectorAll("#vol-roles input:checked")].map(x=>x.value).join(", "):"",
         volunteerDivisions:c("g-volunteer")?[...document.querySelectorAll('#vol-divs input:checked')].map(x=>x.value).join(", "):"",
         backgroundCheckConsent:!c("g-volunteer")?"":c("vol-consent")?"Yes – "+new Date().toLocaleDateString("en-US"):"No",emergencyName:v("e-name"),emergencyPhone:v("e-phone"),emergencyRelation:v("e-rel"),
-        doctor:v("m-doc"),insurance:v("m-ins"),medicalNotes:v("m-notes"),photoRelease:c("w-photo")?"Yes":"No",signedBy:v("w-sign"),signedDate:v("w-date")},
+        medicalNotes:v("m-notes"),codeOfConduct:c("w-conduct")?"Agreed – "+new Date().toLocaleDateString("en-US"):"",signedBy:v("w-sign"),signedDate:v("w-date")},
       registrations:entries().map(x=>({program:x.prog.id,programName:x.prog.name,division:x.d.name+(playsUp(x.d,x.p)?" (playing up)":""),divisionId:x.d.id,
         playerFirst:x.p.first.trim(),playerLast:x.p.last.trim(),dob:x.p.dob,gender:x.p.gender,grade:gradeLabel(x.p.grade),
         ageOnCutoff:ageOn(x.p.dob),shirt:x.p.shirt,request:x.p.req.trim(),fee:x.prog.fee}))
