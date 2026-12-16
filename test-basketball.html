@@ -228,7 +228,10 @@ body>header::after{z-index:1}
               <div class="f"><label for="g-phone">Cell phone</label><input id="g-phone" name="tel" type="tel" data-req autocomplete="tel"><div class="err"></div></div>
             </div>
             <div class="f" style="max-width:220px"><label for="g-zip">ZIP</label><input id="g-zip" name="postal-code" data-req inputmode="numeric" autocomplete="postal-code" maxlength="10"><div class="err"></div></div>
-            <div class="f"><label for="g2-name">Second parent or guardian <span class="opt">(optional)</span></label><input id="g2-name" autocomplete="off" placeholder="Name and cell phone"></div>
+            <div class="row">
+              <div class="f"><label for="g2-name">Second parent or guardian <span class="opt">(optional)</span></label><input id="g2-name" autocomplete="off" autocapitalize="words" placeholder="Name"><div class="err"></div></div>
+              <div class="f"><label for="g2-phone">Their cell phone <span class="opt">(optional)</span></label><input id="g2-phone" type="tel" autocomplete="off"><div class="err"></div></div>
+            </div>
             <div class="f"><label class="check"><input type="checkbox" id="g-volunteer"> I'm interested in coaching or volunteering this season</label></div>
             <div id="vol-box" class="vol-box" hidden>
               <p class="vol-note">Head coaches must pass a background screen before working with players.</p>
@@ -257,8 +260,9 @@ body>header::after{z-index:1}
           <div class="step" data-step="2" hidden>
             <h2>Emergency contact</h2>
             <p class="lede">Coaches carry this on game days. It is shared only with your child's coaches.</p>
+            <p id="e-same-wrap" hidden><button type="button" class="btn" id="e-same">Use <span id="e-same-name"></span> (second parent)</button></p>
             <div class="row">
-              <div class="f"><label for="e-name">Emergency contact (not a parent above)</label><input id="e-name" data-req autocomplete="off" autocapitalize="words"><div class="err"></div></div>
+              <div class="f"><label for="e-name">Emergency contact</label><input id="e-name" data-req autocomplete="off" autocapitalize="words"><div class="err"></div></div>
               <div class="f"><label for="e-phone">Their phone</label><input id="e-phone" type="tel" data-req autocomplete="off"><div class="err"></div></div>
             </div>
             <div class="f"><label for="e-rel">Relationship to player</label><input id="e-rel" data-req><div class="err"></div></div>
@@ -645,7 +649,7 @@ body>header::after{z-index:1}
     document.querySelectorAll(".step").forEach(s=>s.hidden=+s.dataset.step!==step);
     $("#back").style.visibility=step===0?"hidden":"visible";
     $("#next").textContent=step===4?"Register now":"Continue";
-    if(step===1) fillKidLast(); if(step===4) renderReview();
+    if(step===1) fillKidLast(); if(step===2) showSameAs(); if(step===4) renderReview();
   }
   function setErr(el,msg){ const err=el.closest(".f, .waiver")?.querySelector(".err"); el.classList.toggle("invalid",!!msg); if(err) err.textContent=msg||""; }
   // Phone numbers format themselves as (479) 555-0123 while typing (and from autofill, dropping a leading +1)
@@ -665,6 +669,7 @@ body>header::after{z-index:1}
       if(!msg && el.type==="tel"){ el.value=fmtPhone(el.value); if(el.value.replace(/\D/g,"").length!==10) msg="Enter a 10-digit phone number, like (479) 555-0123"; }
       setErr(el,msg); if(msg){ok=false; first=first||el;}
     });
+    if(step===0 && $("#g2-phone").value.trim()){ const g2=$("#g2-phone"); g2.value=fmtPhone(g2.value); const bad=g2.value.replace(/\D/g,"").length!==10; setErr(g2,bad?"Enter a 10-digit phone number, like (479) 555-0123":""); if(bad){ ok=false; first=first||g2; } }
     if(step===0 && $("#g-email").value.trim() && !emailCheck($("#g-email"))){ ok=false; first=first||$("#g-email"); }
     if(step===0 && $("#g-volunteer").checked){
       const roles=[...document.querySelectorAll("#vol-roles input:checked")].map(x=>x.value);
@@ -713,7 +718,7 @@ body>header::after{z-index:1}
       confirmation:conf, submittedAt:new Date().toISOString(), payMethod:pay==="card"?"Square (online)":"Cash or check (in person)",
       season:SEASONS[SPORT], ageCutoff:CUTOFF_LABEL, familyTotal:f.total, siblingDiscount:f.disc, multiSportDiscount:f.multi, website:v("website"),
       family:{parentFirst:v("g-first"),parentLast:v("g-last"),email:v("g-email"),phone:v("g-phone"),zip:v("g-zip"),
-        secondParent:v("g2-name"),volunteer:c("g-volunteer")?"Yes":"",
+        secondParent:[v("g2-name"),v("g2-phone")].filter(Boolean).join(", "),volunteer:c("g-volunteer")?"Yes":"",
         volunteerName:c("g-volunteer")?v("vol-name"):"",volunteerDob:c("g-volunteer")?v("vol-dob"):"",
         volunteerRole:c("g-volunteer")?[...document.querySelectorAll("#vol-roles input:checked")].map(x=>x.value).join(", "):"",
         volunteerDivisions:c("g-volunteer")?[...document.querySelectorAll('#vol-divs input:checked')].map(x=>x.value).join(", "):"",
@@ -919,7 +924,7 @@ body>header::after{z-index:1}
   const putJ=(s,k,v)=>{ try{ if(s) s.setItem(k,JSON.stringify(v)); }catch(e){} };
   const delJ=(s,k)=>{ try{ if(s) s.removeItem(k); }catch(e){} };
   const FAMILY_KEY="jcp-family";
-  const FAMILY_FIELDS=["g-first","g-last","g-email","g-phone","g-zip","g2-name","e-name","e-phone","e-rel"];
+  const FAMILY_FIELDS=["g-first","g-last","g-email","g-phone","g-zip","g2-name","g2-phone","e-name","e-phone","e-rel"];
   function rememberFamily(){
     if(!$("#remember").checked){ delJ(LS,FAMILY_KEY); return; }
     const f={}; FAMILY_FIELDS.forEach(id=>f[id]=$("#"+id).value.trim()); putJ(LS,FAMILY_KEY,{saved:Date.now(),f});
@@ -965,6 +970,10 @@ body>header::after{z-index:1}
   }
   $("#start-over").addEventListener("click",()=>{ draftReady=false; delJ(SS,DRAFT_KEY); location.reload(); });
   $("#restart").addEventListener("click",()=>{ $("#resumed").hidden=true; $("#remember").checked=true; showWelcome(); draftReady=true; });
+  // ---- Emergency contact can be the second parent: one tap copies them ----
+  function showSameAs(){ const n=$("#g2-name").value.trim(); $("#e-same-wrap").hidden=!n || $("#e-name").value.trim()===n; $("#e-same-name").textContent=n; }
+  $("#e-same").addEventListener("click",()=>{ $("#e-name").value=$("#g2-name").value.trim(); $("#e-phone").value=$("#g2-phone").value.trim(); if(!$("#e-rel").value.trim()) $("#e-rel").value="Parent";
+    ["e-name","e-phone","e-rel"].forEach(id=>setErr($("#"+id),"")); $("#e-same-wrap").hidden=true; saveDraft(); if(!$("#e-phone").value) $("#e-phone").focus(); });
   function startConveniences(){
     if($("#view-parent").hidden) return;           // form closed
     if(!restoreDraft()) showWelcome();
