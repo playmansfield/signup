@@ -166,15 +166,15 @@ label.check input{margin-top:3px}
         <div class="f"><label for="zip">ZIP</label><input id="zip" name="postal-code" data-req inputmode="numeric" autocomplete="postal-code" maxlength="10"><div class="err"></div></div>
       </div>
       <div class="f"><label for="kids">Your child or children playing <span class="opt">(optional)</span></label><input id="kids" autocomplete="off" placeholder="Name and division, if you have a child signing up"></div>
-      <p class="fine">Head coaches must pass a background check before working with players.</p>
-      <div class="f"><label class="check"><input type="checkbox" id="consent"><span>I consent to a background check by Johnny Cake Park Foundation, Inc. I understand I may be contacted for more information to complete it. <span class="opt">(Required for head coaches)</span></span></label><div class="hint">The screening is similar to the one used to volunteer or visit at school. The Foundation only receives a pass or fail result.</div><div class="err" id="consent-err"></div></div>
+      <p class="fine">Head coaches must pass a background screen before working with players.</p>
+      <div class="f"><label class="check"><input type="checkbox" id="consent"><span>I consent to a background screen by Johnny Cake Park Foundation, Inc. I understand I may be contacted for more information to complete it. <span class="opt">(Required for head coaches)</span></span></label><div class="hint">The screening is similar to the one used to volunteer or visit at school. The Foundation only receives a pass or fail result.</div><div class="err" id="consent-err"></div></div>
       <button type="submit" class="btn" id="submit">Sign up to help</button>
       <div class="err" id="submit-err"></div>
     </form>
 
     <div class="done" id="done" hidden>
       <h2>Thank you!</h2>
-      <p id="done-msg">We got your sign-up. A board member will contact you about next steps, including the background check.</p>
+      <p id="done-msg">We got your sign-up. A board member will contact you about next steps, including the background screen.</p>
       <button type="button" class="btn" id="again">Sign up another person</button>
     </div>
   </div>
@@ -254,7 +254,7 @@ label.check input{margin-top:3px}
     $("#sports-err").textContent = picked().length ? "" : "Pick at least one sport.";
     if(!picked().length){ ok=false; first=first||$("#sports input"); }
     const needConsent = roles.includes("Head coach") && !$("#consent").checked;
-    $("#consent-err").textContent = needConsent ? "Head coaches must consent to a background check." : "";
+    $("#consent-err").textContent = needConsent ? "Head coaches must consent to a background screen." : "";
     if(needConsent){ ok=false; first=first||$("#consent"); }
     if(!ok){ first.focus(); return; }
     const v = id => $("#"+id).value.trim();
