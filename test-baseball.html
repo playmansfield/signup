@@ -400,14 +400,14 @@ body>header::after{z-index:1}
   const DIVISIONS = [
     {id:"4U-TB",  prog:"baseball", name:"4U Bambino",   rule:"age",   min:3,  max:4},
     {id:"6U-TB",  prog:"baseball", name:"6U Tee Ball",  rule:"age",   min:5,  max:6},
-    {id:"8U-BB",  prog:"baseball", name:"8U Baseball",  rule:"age",   min:7,  max:8},
-    {id:"8U-SB",  prog:"baseball", name:"8U Softball",  rule:"age",   min:7,  max:8},
-    {id:"10U-BB", prog:"baseball", name:"10U Baseball", rule:"age",   min:9,  max:10},
-    {id:"10U-SB", prog:"baseball", name:"10U Softball", rule:"age",   min:9,  max:10},
-    {id:"12U-BB", prog:"baseball", name:"12U Baseball", rule:"age",   min:11, max:12},
-    {id:"12U-SB", prog:"baseball", name:"12U Softball", rule:"age",   min:11, max:12},
-    {id:"14U-BB", prog:"baseball", name:"14U Baseball", rule:"age",   min:13, max:14},
-    {id:"14U-SB", prog:"baseball", name:"14U Softball", rule:"age",   min:13, max:14},
+    {id:"8U-BB",  prog:"baseball", name:"8U Baseball",  rule:"age",   min:7,  max:8, gender:"Boy"},
+    {id:"8U-SB",  prog:"baseball", name:"8U Softball",  rule:"age",   min:7,  max:8, gender:"Girl"},
+    {id:"10U-BB", prog:"baseball", name:"10U Baseball", rule:"age",   min:9,  max:10, gender:"Boy"},
+    {id:"10U-SB", prog:"baseball", name:"10U Softball", rule:"age",   min:9,  max:10, gender:"Girl"},
+    {id:"12U-BB", prog:"baseball", name:"12U Baseball", rule:"age",   min:11, max:12, gender:"Boy"},
+    {id:"12U-SB", prog:"baseball", name:"12U Softball", rule:"age",   min:11, max:12, gender:"Girl"},
+    {id:"14U-BB", prog:"baseball", name:"14U Baseball", rule:"age",   min:13, max:14, gender:"Boy"},
+    {id:"14U-SB", prog:"baseball", name:"14U Softball", rule:"age",   min:13, max:14, gender:"Girl"},
     {id:"BK-45",  prog:"basketball", name:"Coed Ages 4–5",       rule:"age",   min:4, max:5},
     {id:"BK-B12", prog:"basketball", name:"Boys 1st–2nd Grade",  rule:"grade", min:1, max:2, gender:"Boy"},
     {id:"BK-G12", prog:"basketball", name:"Girls 1st–2nd Grade", rule:"grade", min:1, max:2, gender:"Girl"},
@@ -505,7 +505,7 @@ body>header::after{z-index:1}
     return openProgs().map(pr=>{
       const opts = DIVISIONS.filter(d=>d.prog===pr.id).map(d=>{
         const ok=eligible(d,p);
-        const sub = (d.rule==="age" ? `Ages ${d.min}–${d.max}` : (d.gender? d.gender+"s":"Coed")) + (playsUp(d,p) ? " · Playing up" : "");
+        const sub = (d.rule==="age" ? `Ages ${d.min}–${d.max}`+(d.gender? " · "+d.gender+"s":"") : (d.gender? d.gender+"s":"Coed")) + (playsUp(d,p) ? " · Playing up" : "");
         return `<label class="div-opt"><input type="radio" name="div-${pr.id}-${i}" value="${d.id}" ${p.divs[pr.id]===d.id?"checked":""} ${ok?"":"disabled"} data-i="${i}" data-prog="${pr.id}"><span><b>${d.name}</b><small>${sub} · ${money(pr.fee)}</small></span></label>`;
       }).join("");
       const none = `<label class="div-opt"><input type="radio" name="div-${pr.id}-${i}" value="" ${!p.divs[pr.id]?"checked":""} data-i="${i}" data-prog="${pr.id}"><span><b>Not playing</b><small>Skip this sport</small></span></label>`;
