@@ -102,6 +102,7 @@ table.t th{font-family:var(--display);text-transform:uppercase;letter-spacing:.0
 .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:8px}
 .board .box h3{font-size:22px;margin:0 0 4px}
 .board .box p{margin:0;color:var(--muted);font-size:15px}
+.board .box p.em{margin-top:8px;font-size:14px;overflow-wrap:anywhere}
 .facts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
 .facts li{display:flex;gap:10px}.facts b{min-width:150px;color:var(--ink)}
 .cta{margin-top:28px;display:flex;gap:14px;flex-wrap:wrap}
