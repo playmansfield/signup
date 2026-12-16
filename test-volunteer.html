@@ -114,6 +114,7 @@ body>header::after{z-index:1}
 .divs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;margin-top:6px}
 .divs h4{grid-column:1/-1;margin:8px 0 2px;font-family:var(--display);font-size:18px;letter-spacing:.02em}
 label.check{display:flex;gap:8px;align-items:flex-start;font-weight:400}
+.f .hint{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.45}
 label.check input{margin-top:3px}
 .f input[type=date]{max-width:220px}
 </style>
@@ -165,8 +166,8 @@ label.check input{margin-top:3px}
         <div class="f"><label for="zip">ZIP</label><input id="zip" name="postal-code" data-req inputmode="numeric" autocomplete="postal-code" maxlength="10"><div class="err"></div></div>
       </div>
       <div class="f"><label for="kids">Your child or children playing <span class="opt">(optional)</span></label><input id="kids" autocomplete="off" placeholder="Name and division, if you have a child signing up"></div>
-      <p class="fine">All coaches and volunteers must pass a background check before working with players.</p>
-      <div class="f"><label class="check"><input type="checkbox" id="consent"> I consent to a background check by Johnny Cake Park Foundation, Inc. I understand I may be contacted for more information to complete it. <span class="opt">(Required for head coaches)</span></label><div class="hint">The screening is similar to the one used to volunteer or visit at school. The Foundation only receives a pass or fail result.</div><div class="err" id="consent-err"></div></div>
+      <p class="fine">Head coaches must pass a background check before working with players.</p>
+      <div class="f"><label class="check"><input type="checkbox" id="consent"><span>I consent to a background check by Johnny Cake Park Foundation, Inc. I understand I may be contacted for more information to complete it. <span class="opt">(Required for head coaches)</span></span></label><div class="hint">The screening is similar to the one used to volunteer or visit at school. The Foundation only receives a pass or fail result.</div><div class="err" id="consent-err"></div></div>
       <button type="submit" class="btn" id="submit">Sign up to help</button>
       <div class="err" id="submit-err"></div>
     </form>
