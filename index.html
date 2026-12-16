@@ -93,6 +93,15 @@ footer p{margin:3px 0}footer strong{color:#fff;font-weight:500}
   .top nav.open{display:flex}
   .top nav a{padding:10px 0;border-bottom:0!important}
 }
+
+/* sign-up button in header + hero */
+html{scroll-behavior:smooth}
+#signup{scroll-margin-top:72px}
+.hdr-r{display:flex;align-items:center;gap:22px}
+.top nav a.nav-signup{background:var(--maroon);color:#fff;border-bottom:0;padding:8px 14px;border-radius:6px}
+.hdr-signup{display:none;background:var(--maroon);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:8px 14px;border-radius:6px;white-space:nowrap}
+.btn-hero{background:#fff;color:var(--maroon);box-shadow:0 4px 0 rgba(0,0,0,.25);margin-top:18px}
+@media (max-width:820px){.hdr-signup{display:inline-block}.hdr-r{gap:10px}.top nav a.nav-signup{display:none}}
 </style>
 </head>
 <body>
@@ -102,7 +111,7 @@ footer p{margin:3px 0}footer strong{color:#fff;font-weight:500}
       <img id="sh1" alt="Mansfield Youth Baseball and Softball shield"><img id="sh2" alt="Mansfield Youth Basketball shield">
       <span>Johnny Cake Park Foundation</span>
     </a>
-    <button class="menu-btn" aria-label="Menu" onclick="document.getElementById('nav').classList.toggle('open')">Menu &#9776;</button><nav id="nav"><a class="nl on" href="/">Home</a><a class="nl" href="/about">About</a><a class="nl" href="/programs">Programs</a><a class="nl" href="/contact">Contact</a><a href="/#signup">Sign up &#8599;</a></nav>
+    <div class="hdr-r"><a class="hdr-signup" href="/#signup">Sign Up</a><button class="menu-btn" aria-label="Menu" onclick="document.getElementById('nav').classList.toggle('open')">Menu &#9776;</button><nav id="nav"><a class="nl on" href="/">Home</a><a class="nl" href="/about">About</a><a class="nl" href="/programs">Programs</a><a class="nl" href="/contact">Contact</a><a class="nav-signup" href="/#signup">Sign Up</a></nav></div>
   </div>
 </header>
 
@@ -114,6 +123,7 @@ footer p{margin:3px 0}footer strong{color:#fff;font-weight:500}
       <h1>Home of Mansfield Youth Baseball and Softball and Mansfield Youth Basketball</h1>
       <div class="eyebrow line sub">Johnny Cake Park Foundation</div>
       <p>Empowering young athletes through teamwork, sportsmanship, and community spirit.</p>
+      <a class="btn btn-hero" href="#signup">Sign Up Now &#8595;</a>
     </div>
     <div class="badges"><img id="sh3" alt="Mansfield Youth Baseball and Softball"><img id="sh4" alt="Mansfield Youth Basketball"></div>
   </div>
