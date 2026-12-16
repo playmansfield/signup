@@ -253,7 +253,7 @@ body>header::after{z-index:1}
               <div class="f"><label for="e-phone">Their phone</label><input id="e-phone" type="tel" data-req autocomplete="off"><div class="err"></div></div>
             </div>
             <div class="f"><label for="e-rel">Relationship to player</label><input id="e-rel" data-req><div class="err"></div></div>
-            <div class="f"><label for="m-notes">Allergies, medical conditions or medications coaches should know about <span class="opt">(list per child, or "None")</span></label><textarea id="m-notes" data-req></textarea><div class="err"></div></div>
+            <div class="f"><label for="m-notes">Allergies, medical conditions or medications coaches should know about</label><label class="check" style="margin:6px 0 8px"><input type="checkbox" id="m-none"><span>None for any of my children</span></label><div id="m-notes-wrap"><textarea id="m-notes" data-req placeholder="List them for each child"></textarea></div><div class="err"></div></div>
           </div>
 
           <div class="step" data-step="3" hidden>
@@ -415,7 +415,7 @@ body>header::after{z-index:1}
     "BK-B12":["BK-45"], "BK-G12":["BK-45"], "BK-B34":["BK-B12"], "BK-G34":["BK-G12"], "BK-B56":["BK-B34"], "BK-G56":["BK-G34"]
   };
   const GRADES = [["-1","Not in school yet"],["0","Pre-K / Kindergarten"],["1","1st"],["2","2nd"],["3","3rd"],["4","4th"],["5","5th"],["6","6th"],["7","7th or older"]];
-  const SHIRTS = ["Youth XS","Youth S","Youth M","Youth L","Youth XL","Adult S","Adult M","Adult L","Adult XL"];
+  const SHIRTS = ["Youth XS","Youth S","Youth M","Youth L","Youth XL","Adult S","Adult M","Adult L","Adult XL","Adult XXL"];
   const STEP_NAMES = ["Family","Players","Emergency","Waivers","Pay"];
   // ==========================
 
@@ -555,6 +555,7 @@ body>header::after{z-index:1}
   // Head coaches must be 18 or older; assistant coaches and other volunteers have no age limit
   const ADULT_MAX = (()=>{ const d=new Date(); d.setFullYear(d.getFullYear()-18); return d.toISOString().slice(0,10); })();
   dobBoxes("vol-dob");
+  $("#m-none").addEventListener("change",()=>{ const on=$("#m-none").checked; $("#m-notes-wrap").hidden=on; if(on){ setErr($("#m-notes"),""); } });
   // Birthday as Month / Day / Year boxes so phones can autofill it.
   function dobBoxes(id){
     const m=$("#"+id+"-m"), d=$("#"+id+"-d"), y=$("#"+id+"-y");
@@ -687,7 +688,7 @@ body>header::after{z-index:1}
         volunteerRole:c("g-volunteer")?[...document.querySelectorAll("#vol-roles input:checked")].map(x=>x.value).join(", "):"",
         volunteerDivisions:c("g-volunteer")?[...document.querySelectorAll('#vol-divs input:checked')].map(x=>x.value).join(", "):"",
         backgroundCheckConsent:!c("g-volunteer")?"":c("vol-consent")?"Yes – "+new Date().toLocaleDateString("en-US"):"No",emergencyName:v("e-name"),emergencyPhone:v("e-phone"),emergencyRelation:v("e-rel"),
-        medicalNotes:v("m-notes"),codeOfConduct:c("w-conduct")?"Agreed – "+new Date().toLocaleDateString("en-US"):"",signedBy:v("w-sign"),signedDate:v("w-date")},
+        medicalNotes:c("m-none")?"None":v("m-notes"),codeOfConduct:c("w-conduct")?"Agreed – "+new Date().toLocaleDateString("en-US"):"",signedBy:v("w-sign"),signedDate:v("w-date")},
       registrations:entries().map(x=>({program:x.prog.id,programName:x.prog.name,division:x.d.name+(playsUp(x.d,x.p)?" (playing up)":""),divisionId:x.d.id,
         playerFirst:x.p.first.trim(),playerLast:x.p.last.trim(),dob:x.p.dob,gender:x.p.gender,grade:gradeLabel(x.p.grade),
         ageOnCutoff:ageOn(x.p.dob),shirt:x.p.shirt,request:x.p.req.trim(),fee:x.prog.fee}))
@@ -760,7 +761,7 @@ body>header::after{z-index:1}
       .then(r=>r.json()).then(d=>{ if(d && d.url) return d.url; throw new Error((d&&d.error)||"no link"); });
   }
   $("#restart").addEventListener("click",()=>{
-    $("#form").reset(); $("#vol-box").hidden=true; players=[blankPlayer()];
+    $("#form").reset(); $("#vol-box").hidden=true; $("#m-notes-wrap").hidden=false; players=[blankPlayer()];
     document.querySelectorAll(".invalid").forEach(el=>el.classList.remove("invalid"));
     document.querySelectorAll(".err").forEach(el=>el.textContent="");
     setDate(); step=0; renderPlayers(); renderFees(); renderSteps();
