@@ -63,6 +63,11 @@ a{color:inherit}
 input[type=date]{min-height:42px;text-align:left}
 input[type=date]::-webkit-date-and-time-value{text-align:left}
 .dob3{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px}.dob3 input{text-align:center;min-width:0}
+.email-hint{font-size:14px;margin-top:5px;color:var(--ink)}
+.email-hint button{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+.welcome,.resumed{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 14px;background:rgba(0,0,0,.03);font-size:15px}
+.welcome[hidden],.resumed[hidden]{display:none}
+.welcome .btn{padding:8px 14px;font-size:14px}.welcome .linkish{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -133,6 +138,7 @@ label.check input{margin-top:3px}
   <div class="card">
     <form id="form" novalidate>
       <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <div class="welcome" id="welcome" hidden><span>Welcome back, <b id="wb-name"></b>!</span><button type="button" class="btn" id="wb-fill">Fill in my info</button><button type="button" class="linkish" id="wb-forget">Not me</button></div>
       <div class="f">
         <label id="sports-label">I'd like to help with</label>
         <div class="sports" id="sports" role="group" aria-labelledby="sports-label">
@@ -238,6 +244,48 @@ label.check input{margin-top:3px}
   document.addEventListener("change", e=>{ if(e.target.type==="tel") e.target.value=fmtPhone(e.target.value); }, true);
 
   function setErr(el,msg){ const e=el.closest(".f").querySelector(".err"); if(e) e.textContent=msg||""; el.classList.toggle("invalid",!!msg); }
+  // ======== Conveniences ========
+  // ---- Email typo check: "gmial.com" → "Did you mean gmail.com?" ----
+  const MAIL_DOMAINS=["gmail.com","yahoo.com","hotmail.com","outlook.com","icloud.com","aol.com","live.com","msn.com","me.com","mac.com",
+    "att.net","sbcglobal.net","comcast.net","cox.net","windstream.net","bellsouth.net","centurylink.net","protonmail.com","ymail.com",
+    "rocketmail.com","mail.com","gmx.com","aim.com","proton.me"];
+  function editDist(a,b){ const d=[...Array(b.length+1).keys()];
+    for(let i=1;i<=a.length;i++){ let p=d[0]; d[0]=i; for(let j=1;j<=b.length;j++){ const t=d[j]; d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1)); p=t; } }
+    return d[b.length]; }
+  function emailSuggestion(v){
+    const m=/^([^@\s]+)@([^@\s]+)$/.exec(String(v).trim()); if(!m) return "";
+    const dom=m[2].toLowerCase(); if(MAIL_DOMAINS.includes(dom)) return "";
+    let best="", bd=9; MAIL_DOMAINS.forEach(x=>{ const n=editDist(dom,x); if(n<bd){ bd=n; best=x; } });
+    if(bd<=2) return m[1]+"@"+best;
+    const fixed=dom.replace(/\.(con|cmo|ocm|vom|xom|cpm|comm|om)$/,".com").replace(/\.(ner|nte|bet)$/,".net");
+    return fixed!==dom ? m[1]+"@"+fixed : "";
+  }
+  const emailAsked={};
+  function emailHint(el){
+    let h=el.parentNode.querySelector(".email-hint");
+    if(!h){ h=document.createElement("div"); h.className="email-hint"; h.hidden=true; el.parentNode.appendChild(h);
+      h.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; el.value=b.dataset.v; h.hidden=true; el.dispatchEvent(new Event("input",{bubbles:true})); }); }
+    const s=emailSuggestion(el.value);
+    h.innerHTML = s ? `Did you mean <button type="button" data-v="${esc(s)}">${esc(s)}</button>? Tap to fix.` : "";
+    h.hidden=!s; return s;
+  }
+  // true = OK to continue. Stops once per suggestion, so a real address that looks like a typo still goes through on the next press.
+  function emailCheck(el){ const s=emailHint(el); if(!s || emailAsked[el.value.trim()]) return true; emailAsked[el.value.trim()]=1; return false; }
+  document.querySelectorAll('input[type=email]').forEach(el=>el.addEventListener("change",()=>emailHint(el)));
+
+  // ---- Remember the family on this device (contact info only, never children or medical info) ----
+  const LS=(()=>{ try{ localStorage.setItem("jcp-t","1"); localStorage.removeItem("jcp-t"); return localStorage; }catch(e){ return null; } })();
+  const SS=(()=>{ try{ sessionStorage.setItem("jcp-t","1"); sessionStorage.removeItem("jcp-t"); return sessionStorage; }catch(e){ return null; } })();
+  const getJ=(s,k)=>{ try{ return s ? JSON.parse(s.getItem(k)||"null") : null; }catch(e){ return null; } };
+  const putJ=(s,k,v)=>{ try{ if(s) s.setItem(k,JSON.stringify(v)); }catch(e){} };
+  const delJ=(s,k)=>{ try{ if(s) s.removeItem(k); }catch(e){} };
+  const FAMILY_KEY="jcp-family";
+  (function(){ const s=getJ(LS,FAMILY_KEY), w=$("#welcome"); if(!w || !s || !s.f || !s.f["g-first"]) return;
+    $("#wb-name").textContent=s.f["g-first"]; w.hidden=false;
+    $("#wb-fill").addEventListener("click",()=>{ $("#name").value=[s.f["g-first"],s.f["g-last"]].filter(Boolean).join(" ");
+      ["email","phone","zip"].forEach(k=>{ if(s.f["g-"+k]) $("#"+k).value=s.f["g-"+k]; }); w.hidden=true; });
+    $("#wb-forget").addEventListener("click",()=>{ delJ(LS,FAMILY_KEY); w.hidden=true; });
+  })();
   $("#form").addEventListener("submit", async e=>{
     e.preventDefault();
     let ok=true, first=null;
@@ -247,6 +295,7 @@ label.check input{margin-top:3px}
       if(!msg && el.type==="tel"){ el.value=fmtPhone(el.value); if(el.value.replace(/\D/g,"").length!==10) msg="Enter a 10-digit phone number, like (479) 555-0123"; }
       setErr(el,msg); if(msg){ ok=false; first=first||el; }
     });
+    if($("#email").value.trim() && !emailCheck($("#email"))){ ok=false; first=first||$("#email"); }
     const roles=[...document.querySelectorAll("#roles input:checked")].map(x=>x.value);
     $("#roles-err").textContent = roles.length ? "" : "Choose at least one";
     if(!roles.length){ ok=false; first=first||$("#roles input"); }

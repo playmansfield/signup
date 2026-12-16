@@ -131,6 +131,10 @@ input[type=date]{min-height:42px;text-align:left}
 input[type=date]::-webkit-date-and-time-value{text-align:left}
 .jersey3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.jersey3 input{text-align:center;min-width:0}
 .dob3{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px}.dob3 input{text-align:center;min-width:0}
+.email-hint{font-size:14px;margin-top:5px;color:var(--ink)}
+.email-hint button{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+.welcome,.resumed{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 14px;background:rgba(0,0,0,.03);font-size:15px}
+.welcome[hidden],.resumed[hidden]{display:none}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -209,8 +213,10 @@ body>header::after{z-index:1}
         <ol class="steps" id="steps"></ol>
         <form id="form" novalidate>
           <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+          <div class="resumed" id="resumed" hidden><span>We kept what you'd already entered.</span><button type="button" class="btn link" id="start-over">Start over</button></div>
 
           <div class="step" data-step="0">
+            <div class="welcome" id="welcome" hidden><span>Welcome back, <b id="wb-name"></b>!</span><button type="button" class="btn primary" id="wb-fill">Fill in my info</button><button type="button" class="btn link" id="wb-forget">Not me</button></div>
             <h2>Parent or guardian</h2>
             <p class="lede">We use this to send schedules, team assignments and rainouts.</p>
             <div class="row">
@@ -289,6 +295,7 @@ body>header::after{z-index:1}
               <label><input type="radio" name="pay" value="card" checked><span><b>Pay online now</b><span class="hint">After you register, you'll pay through Square's secure checkout: card, Apple Pay or Google Pay. The Foundation never sees card numbers.</span></span></label>
               <label><input type="radio" name="pay" value="inperson"><span><b>Pay cash or check in person</b><span class="hint">Pay at one of the in-person sign-up events. Your spot is held until the posted deadline.</span></span></label>
             </div>
+            <div class="f" style="margin-top:14px"><label class="check"><input type="checkbox" id="remember" checked> Remember my contact info on this device for next time</label><div class="hint">Uncheck on a shared or public device. Children's and medical info are never saved.</div></div>
             <div class="err" id="submit-err"></div>
           </div>
 
@@ -638,7 +645,7 @@ body>header::after{z-index:1}
     document.querySelectorAll(".step").forEach(s=>s.hidden=+s.dataset.step!==step);
     $("#back").style.visibility=step===0?"hidden":"visible";
     $("#next").textContent=step===4?"Register now":"Continue";
-    if(step===4) renderReview();
+    if(step===1) fillKidLast(); if(step===4) renderReview();
   }
   function setErr(el,msg){ const err=el.closest(".f, .waiver")?.querySelector(".err"); el.classList.toggle("invalid",!!msg); if(err) err.textContent=msg||""; }
   // Phone numbers format themselves as (479) 555-0123 while typing (and from autofill, dropping a leading +1)
@@ -658,6 +665,7 @@ body>header::after{z-index:1}
       if(!msg && el.type==="tel"){ el.value=fmtPhone(el.value); if(el.value.replace(/\D/g,"").length!==10) msg="Enter a 10-digit phone number, like (479) 555-0123"; }
       setErr(el,msg); if(msg){ok=false; first=first||el;}
     });
+    if(step===0 && $("#g-email").value.trim() && !emailCheck($("#g-email"))){ ok=false; first=first||$("#g-email"); }
     if(step===0 && $("#g-volunteer").checked){
       const roles=[...document.querySelectorAll("#vol-roles input:checked")].map(x=>x.value);
       $("#vol-roles-err").textContent = roles.length ? "" : "Choose at least one";
@@ -744,6 +752,7 @@ body>header::after{z-index:1}
   // ---- Done ----
   const submitted=[];
   function finish(payload,pay){
+    draftReady=false; delJ(SS,DRAFT_KEY); rememberFamily();
     const fam=payload.family;
     payload.registrations.forEach(r=>submitted.push({prog:r.program,player:`${r.playerFirst} ${r.playerLast}`,div:r.divisionId,
       ageGrade: divById(r.divisionId).rule==="age"?`Age ${r.ageOnCutoff}`:`${r.grade} grade`, shirt:r.shirt,
@@ -874,10 +883,99 @@ body>header::after{z-index:1}
       `${link(SPORT+"-today","What parents see today")}`);
   }
 
+  // ======== Conveniences for parents ========
+  // ---- Email typo check: "gmial.com" → "Did you mean gmail.com?" ----
+  const MAIL_DOMAINS=["gmail.com","yahoo.com","hotmail.com","outlook.com","icloud.com","aol.com","live.com","msn.com","me.com","mac.com",
+    "att.net","sbcglobal.net","comcast.net","cox.net","windstream.net","bellsouth.net","centurylink.net","protonmail.com","ymail.com",
+    "rocketmail.com","mail.com","gmx.com","aim.com","proton.me"];
+  function editDist(a,b){ const d=[...Array(b.length+1).keys()];
+    for(let i=1;i<=a.length;i++){ let p=d[0]; d[0]=i; for(let j=1;j<=b.length;j++){ const t=d[j]; d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1)); p=t; } }
+    return d[b.length]; }
+  function emailSuggestion(v){
+    const m=/^([^@\s]+)@([^@\s]+)$/.exec(String(v).trim()); if(!m) return "";
+    const dom=m[2].toLowerCase(); if(MAIL_DOMAINS.includes(dom)) return "";
+    let best="", bd=9; MAIL_DOMAINS.forEach(x=>{ const n=editDist(dom,x); if(n<bd){ bd=n; best=x; } });
+    if(bd<=2) return m[1]+"@"+best;
+    const fixed=dom.replace(/\.(con|cmo|ocm|vom|xom|cpm|comm|om)$/,".com").replace(/\.(ner|nte|bet)$/,".net");
+    return fixed!==dom ? m[1]+"@"+fixed : "";
+  }
+  const emailAsked={};
+  function emailHint(el){
+    let h=el.parentNode.querySelector(".email-hint");
+    if(!h){ h=document.createElement("div"); h.className="email-hint"; h.hidden=true; el.parentNode.appendChild(h);
+      h.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; el.value=b.dataset.v; h.hidden=true; el.dispatchEvent(new Event("input",{bubbles:true})); }); }
+    const s=emailSuggestion(el.value);
+    h.innerHTML = s ? `Did you mean <button type="button" data-v="${esc(s)}">${esc(s)}</button>? Tap to fix.` : "";
+    h.hidden=!s; return s;
+  }
+  // true = OK to continue. Stops once per suggestion, so a real address that looks like a typo still goes through on the next press.
+  function emailCheck(el){ const s=emailHint(el); if(!s || emailAsked[el.value.trim()]) return true; emailAsked[el.value.trim()]=1; return false; }
+  document.querySelectorAll('input[type=email]').forEach(el=>el.addEventListener("change",()=>emailHint(el)));
+
+  // ---- Remember the family on this device (contact info only, never children or medical info) ----
+  const LS=(()=>{ try{ localStorage.setItem("jcp-t","1"); localStorage.removeItem("jcp-t"); return localStorage; }catch(e){ return null; } })();
+  const SS=(()=>{ try{ sessionStorage.setItem("jcp-t","1"); sessionStorage.removeItem("jcp-t"); return sessionStorage; }catch(e){ return null; } })();
+  const getJ=(s,k)=>{ try{ return s ? JSON.parse(s.getItem(k)||"null") : null; }catch(e){ return null; } };
+  const putJ=(s,k,v)=>{ try{ if(s) s.setItem(k,JSON.stringify(v)); }catch(e){} };
+  const delJ=(s,k)=>{ try{ if(s) s.removeItem(k); }catch(e){} };
+  const FAMILY_KEY="jcp-family";
+  const FAMILY_FIELDS=["g-first","g-last","g-email","g-phone","g-zip","g2-name","e-name","e-phone","e-rel"];
+  function rememberFamily(){
+    if(!$("#remember").checked){ delJ(LS,FAMILY_KEY); return; }
+    const f={}; FAMILY_FIELDS.forEach(id=>f[id]=$("#"+id).value.trim()); putJ(LS,FAMILY_KEY,{saved:Date.now(),f});
+  }
+  function showWelcome(){
+    const s=getJ(LS,FAMILY_KEY), w=$("#welcome"); if(!w) return;
+    if(!s || !s.f || !s.f["g-first"]){ w.hidden=true; return; }
+    $("#wb-name").textContent=s.f["g-first"]; w.hidden=false;
+  }
+  $("#wb-fill").addEventListener("click",()=>{ const s=getJ(LS,FAMILY_KEY); if(s&&s.f) FAMILY_FIELDS.forEach(id=>{ if(s.f[id]!=null) $("#"+id).value=s.f[id]; });
+    $("#welcome").hidden=true; saveDraft(); });
+  $("#wb-forget").addEventListener("click",()=>{ delJ(LS,FAMILY_KEY); $("#welcome").hidden=true; $("#remember").checked=false; });
+
+  // ---- Child's last name starts as the parent's (parents can change it) ----
+  function fillKidLast(){
+    const L=$("#g-last").value.trim(); if(!L) return; let ch=false;
+    players.forEach(p=>{ if(!p.last.trim() && !p.lastTouched){ p.last=L; ch=true; } });
+    if(ch) renderPlayers();
+  }
+  $("#players").addEventListener("input",e=>{ if(e.target.dataset.k==="last") players[e.target.dataset.i].lastTouched=true; });
+
+  // ---- Save progress in this tab, so a phone call or app switch doesn't lose the form ----
+  const DRAFT_KEY="jcp-draft:"+location.pathname;
+  let draftReady=false, draftTimer=null;
+  const statics=()=>[...document.querySelectorAll("#form input, #form select, #form textarea")].filter(el=>!el.closest("#players") && el.id!=="website" && el.id!=="w-date");
+  function saveDraft(){
+    if(!draftReady) return;
+    putJ(SS,DRAFT_KEY,{t:Date.now(),step,players,vals:statics().map(el=>(el.type==="checkbox"||el.type==="radio")?el.checked:el.value)});
+  }
+  const saveSoon=()=>{ clearTimeout(draftTimer); draftTimer=setTimeout(saveDraft,300); };
+  ["input","change","click"].forEach(t=>$("#form").addEventListener(t,saveSoon));
+  document.addEventListener("visibilitychange",()=>{ if(document.hidden) saveDraft(); });
+  window.addEventListener("pagehide",saveDraft);
+  function restoreDraft(){
+    const d=getJ(SS,DRAFT_KEY), els=statics();
+    if(!d || !Array.isArray(d.vals) || d.vals.length!==els.length || Date.now()-d.t>86400000) return false;
+    els.forEach((el,k)=>{ if(el.type==="checkbox"||el.type==="radio") el.checked=!!d.vals[k]; else el.value=d.vals[k]; });
+    players = (Array.isArray(d.players)&&d.players.length) ? d.players.map(p=>Object.assign(blankPlayer(),p)) : [blankPlayer()];
+    step = Math.min(Math.max(+d.step||0,0),4);
+    $("#vol-box").hidden=!$("#g-volunteer").checked; setDate();
+    renderPlayers(); renderFees(); renderSteps();
+    $("#resumed").hidden=false; return true;
+  }
+  $("#start-over").addEventListener("click",()=>{ draftReady=false; delJ(SS,DRAFT_KEY); location.reload(); });
+  $("#restart").addEventListener("click",()=>{ $("#resumed").hidden=true; $("#remember").checked=true; showWelcome(); draftReady=true; });
+  function startConveniences(){
+    if($("#view-parent").hidden) return;           // form closed
+    if(!restoreDraft()) showWelcome();
+    draftReady=true;
+  }
+
   // ---- Start ----
   if(LIVE){ $("#demo-banner").hidden=true; $("#tabs").hidden=true; $("#see-board").hidden=true; players=[blankPlayer()]; }
   else fillExample();
   setDate(); fillDivFilter(); renderPlayers(); renderFees(); renderSteps(); renderBoard();
+  if(LIVE) startConveniences();
 })();
 </script>
 <footer class="org-foot">
