@@ -122,6 +122,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .vol-note{margin:0 0 10px;font-size:14px;color:var(--muted)}
 input[type=date]{min-height:42px;text-align:left}
 input[type=date]::-webkit-date-and-time-value{text-align:left}
+.jersey3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.jersey3 input{text-align:center;min-width:0}
 .dob3{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px}.dob3 input{text-align:center;min-width:0}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -470,7 +471,7 @@ body>header::after{z-index:1}
     return from.some(id=>ownDivision(divById(id),p)) && (!d.gender || d.gender===p.gender);
   }
   function eligible(d,p){ return ownDivision(d,p) || playsUp(d,p); }
-  const blankPlayer = () => ({first:"",last:"",dob:"",gender:"",grade:"",shirt:"",req:"",divs:{}});
+  const blankPlayer = () => ({first:"",last:"",dob:"",gender:"",grade:"",shirt:"",req:"",j1:"",j2:"",j3:"",divs:{}});
 
   // ---- Example family (demo only) ----
   const EXAMPLE = {"g-first":"Dana","g-last":"Whitfield","g-email":"dana.whitfield@example.com","g-phone":"(479) 555-0142",
@@ -525,6 +526,7 @@ body>header::after{z-index:1}
           <div class="f"><label for="p${i}-shirt">Shirt size</label><select id="p${i}-shirt" data-i="${i}" data-k="shirt"><option value="">Choose</option>${SHIRTS.map(s=>`<option ${p.shirt===s?"selected":""}>${s}</option>`).join("")}</select></div>
         </div>
         <div id="p${i}-progs">${progs}</div>
+        <div class="f" style="margin-top:12px"><label for="p${i}-j1">Jersey number request <span class="opt">(optional, in order of preference, not guaranteed)</span></label><div class="jersey3">${["j1","j2","j3"].map((k,n)=>`<input id="p${i}-${k}" autocomplete="off" inputmode="numeric" maxlength="2" placeholder="${["1st","2nd","3rd"][n]} choice" aria-label="${["First","Second","Third"][n]} choice jersey number" value="${esc(p[k]||"")}" data-i="${i}" data-k="${k}">`).join("")}</div></div>
         <div class="f" style="margin-top:12px"><label for="p${i}-req">Coach or teammate request <span class="opt">(optional, not guaranteed)</span></label><input id="p${i}-req" autocomplete="off" value="${esc(p.req)}" data-i="${i}" data-k="req"></div>
         <div class="err" id="p${i}-err"></div>
       </div>`;
@@ -542,6 +544,7 @@ body>header::after{z-index:1}
       renderFees(); return;
     }
     const k=t.dataset.k; if(!k) return;
+    if(/^j[123]$/.test(k)){ const d=t.value.replace(/\D/g,"").slice(0,2); if(d!==t.value) t.value=d; }
     players[i][k]=t.value;
     if(t.hasAttribute("data-rerender")){
       Object.keys(players[i].divs).forEach(pr=>{ const d=divById(players[i].divs[pr]); if(d && !eligible(d,players[i])) players[i].divs[pr]=""; });
@@ -688,7 +691,7 @@ body>header::after{z-index:1}
         medicalNotes:c("m-none")?"None":v("m-notes"),codeOfConduct:c("w-conduct")?"Agreed – "+new Date().toLocaleDateString("en-US"):"",signedBy:v("w-sign"),signedDate:v("w-date")},
       registrations:entries().map(x=>({program:x.prog.id,programName:x.prog.name,division:x.d.name+(playsUp(x.d,x.p)?" (playing up)":""),divisionId:x.d.id,
         playerFirst:x.p.first.trim(),playerLast:x.p.last.trim(),dob:x.p.dob,gender:x.p.gender,grade:gradeLabel(x.p.grade),
-        ageOnCutoff:ageOn(x.p.dob),shirt:x.p.shirt,request:x.p.req.trim(),fee:x.prog.fee}))
+        ageOnCutoff:ageOn(x.p.dob),shirt:x.p.shirt,jerseyChoices:["j1","j2","j3"].map((k,n)=>x.p[k]?["1st","2nd","3rd"][n]+": "+x.p[k]:"").filter(Boolean).join(", "),request:x.p.req.trim(),fee:x.prog.fee}))
     };
   }
 
