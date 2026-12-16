@@ -148,19 +148,19 @@ label.check input{margin-top:3px}
         <label>Which age groups or grades would you like to help with? <span class="opt">(check any)</span></label>
         <div class="divs" id="divs"></div>
       </div>
-      <div class="f"><label for="name">Full legal name</label><input id="name" data-req autocomplete="name"><div class="err"></div></div>
-      <div class="f"><label for="dob">Date of birth</label><input id="dob" type="date" data-req><div class="err"></div></div>
+      <div class="f"><label for="name">Full legal name</label><input id="name" name="name" data-req autocomplete="name" autocapitalize="words"><div class="err"></div></div>
+      <div class="f"><label for="dob">Date of birth</label><input id="dob" name="bday" type="date" data-req autocomplete="bday"><div class="err"></div></div>
       <div class="row2">
-        <div class="f"><label for="email">Email</label><input id="email" type="email" data-req autocomplete="email"><div class="err"></div></div>
-        <div class="f"><label for="phone">Cell phone</label><input id="phone" type="tel" data-req autocomplete="tel"><div class="err"></div></div>
+        <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" data-req autocomplete="email" autocapitalize="off" spellcheck="false"><div class="err"></div></div>
+        <div class="f"><label for="phone">Cell phone</label><input id="phone" name="tel" type="tel" data-req autocomplete="tel"><div class="err"></div></div>
       </div>
-      <div class="f"><label for="addr">Street address</label><input id="addr" data-req autocomplete="street-address"><div class="err"></div></div>
+      <div class="f"><label for="addr">Street address</label><input id="addr" name="street-address" data-req autocomplete="street-address" autocapitalize="words"><div class="err"></div></div>
       <div class="row3">
-        <div class="f"><label for="city">City</label><input id="city" data-req value="Mansfield"><div class="err"></div></div>
-        <div class="f"><label for="state">State</label><input id="state" data-req value="AR"><div class="err"></div></div>
-        <div class="f"><label for="zip">ZIP</label><input id="zip" data-req inputmode="numeric"><div class="err"></div></div>
+        <div class="f"><label for="city">City</label><input id="city" name="city" data-req autocomplete="address-level2" autocapitalize="words" value="Mansfield"><div class="err"></div></div>
+        <div class="f"><label for="state">State</label><input id="state" name="state" data-req autocomplete="address-level1" value="AR"><div class="err"></div></div>
+        <div class="f"><label for="zip">ZIP</label><input id="zip" name="postal-code" data-req inputmode="numeric" autocomplete="postal-code" maxlength="10"><div class="err"></div></div>
       </div>
-      <div class="f"><label for="kids">Your child or children playing <span class="opt">(optional)</span></label><input id="kids" placeholder="Name and division, if you have a child signing up"></div>
+      <div class="f"><label for="kids">Your child or children playing <span class="opt">(optional)</span></label><input id="kids" autocomplete="off" placeholder="Name and division, if you have a child signing up"></div>
       <p class="fine">All coaches and volunteers must pass a background check before working with players.</p>
       <div class="f"><label class="check"><input type="checkbox" id="consent"> I consent to a background check by Johnny Cake Park Foundation, Inc. as a condition of coaching or volunteering. I understand I may be contacted for more information to complete it.</label><div class="err" id="consent-err"></div></div>
       <button type="submit" class="btn" id="submit">Sign up to help</button>

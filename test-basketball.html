@@ -205,26 +205,26 @@ body>header::after{z-index:1}
             <h2>Parent or guardian</h2>
             <p class="lede">We use this to send schedules, team assignments and rainouts.</p>
             <div class="row">
-              <div class="f"><label for="g-first">First name</label><input id="g-first" data-req autocomplete="given-name"><div class="err"></div></div>
-              <div class="f"><label for="g-last">Last name</label><input id="g-last" data-req autocomplete="family-name"><div class="err"></div></div>
+              <div class="f"><label for="g-first">First name</label><input id="g-first" name="given-name" data-req autocomplete="given-name" autocapitalize="words"><div class="err"></div></div>
+              <div class="f"><label for="g-last">Last name</label><input id="g-last" name="family-name" data-req autocomplete="family-name" autocapitalize="words"><div class="err"></div></div>
             </div>
             <div class="row">
-              <div class="f"><label for="g-email">Email</label><input id="g-email" type="email" data-req autocomplete="email"><div class="err"></div></div>
-              <div class="f"><label for="g-phone">Cell phone</label><input id="g-phone" type="tel" data-req autocomplete="tel"><div class="err"></div></div>
+              <div class="f"><label for="g-email">Email</label><input id="g-email" name="email" type="email" data-req autocomplete="email" autocapitalize="off" spellcheck="false"><div class="err"></div></div>
+              <div class="f"><label for="g-phone">Cell phone</label><input id="g-phone" name="tel" type="tel" data-req autocomplete="tel"><div class="err"></div></div>
             </div>
-            <div class="f"><label for="g-addr">Street address</label><input id="g-addr" data-req autocomplete="street-address"><div class="err"></div></div>
+            <div class="f"><label for="g-addr">Street address</label><input id="g-addr" name="street-address" data-req autocomplete="street-address" autocapitalize="words"><div class="err"></div></div>
             <div class="row three">
-              <div class="f"><label for="g-city">City</label><input id="g-city" data-req><div class="err"></div></div>
-              <div class="f"><label for="g-state">State</label><input id="g-state" data-req><div class="err"></div></div>
-              <div class="f"><label for="g-zip">ZIP</label><input id="g-zip" data-req inputmode="numeric"><div class="err"></div></div>
+              <div class="f"><label for="g-city">City</label><input id="g-city" name="city" data-req autocomplete="address-level2" autocapitalize="words"><div class="err"></div></div>
+              <div class="f"><label for="g-state">State</label><input id="g-state" name="state" data-req autocomplete="address-level1"><div class="err"></div></div>
+              <div class="f"><label for="g-zip">ZIP</label><input id="g-zip" name="postal-code" data-req inputmode="numeric" autocomplete="postal-code" maxlength="10"><div class="err"></div></div>
             </div>
-            <div class="f"><label for="g2-name">Second parent or guardian <span class="opt">(optional)</span></label><input id="g2-name" placeholder="Name and cell phone"></div>
+            <div class="f"><label for="g2-name">Second parent or guardian <span class="opt">(optional)</span></label><input id="g2-name" autocomplete="off" placeholder="Name and cell phone"></div>
             <div class="f"><label class="check"><input type="checkbox" id="g-volunteer"> I'm interested in coaching or volunteering this season</label></div>
             <div id="vol-box" class="vol-box" hidden>
               <p class="vol-note">All coaches and volunteers must pass a background check before working with players.</p>
               <div class="row">
-                <div class="f"><label for="vol-name">Coach/volunteer full legal name</label><input id="vol-name" data-req autocomplete="name"><div class="err"></div></div>
-                <div class="f"><label for="vol-dob">Coach/volunteer date of birth</label><input id="vol-dob" type="date" data-req><div class="err"></div></div>
+                <div class="f"><label for="vol-name">Coach/volunteer full legal name</label><input id="vol-name" data-req autocomplete="name" autocapitalize="words"><div class="err"></div></div>
+                <div class="f"><label for="vol-dob">Coach/volunteer date of birth</label><input id="vol-dob" type="date" data-req autocomplete="bday"><div class="err"></div></div>
               </div>
               <div class="f"><label>How would you like to help?</label><div class="vol-roles" id="vol-roles">
                 <label class="check"><input type="checkbox" value="Head coach"> Head coach <span class="opt">(must be 18 or older)</span></label>
@@ -248,8 +248,8 @@ body>header::after{z-index:1}
             <h2>Emergency and medical</h2>
             <p class="lede">Coaches carry this on game days. It is shared only with your child's coaches and park safety staff.</p>
             <div class="row">
-              <div class="f"><label for="e-name">Emergency contact (not a parent above)</label><input id="e-name" data-req><div class="err"></div></div>
-              <div class="f"><label for="e-phone">Their phone</label><input id="e-phone" type="tel" data-req><div class="err"></div></div>
+              <div class="f"><label for="e-name">Emergency contact (not a parent above)</label><input id="e-name" data-req autocomplete="off" autocapitalize="words"><div class="err"></div></div>
+              <div class="f"><label for="e-phone">Their phone</label><input id="e-phone" type="tel" data-req autocomplete="off"><div class="err"></div></div>
             </div>
             <div class="f"><label for="e-rel">Relationship to player</label><input id="e-rel" data-req><div class="err"></div></div>
             <div class="row">
@@ -283,7 +283,7 @@ body>header::after{z-index:1}
               <label class="check"><input type="checkbox" id="w-photo"> Yes, photos of my child may be used</label>
             </div>
             <div class="row">
-              <div class="f"><label for="w-sign">Type your full name to sign</label><input id="w-sign" data-req><div class="err"></div></div>
+              <div class="f"><label for="w-sign">Type your full name to sign</label><input id="w-sign" data-req autocomplete="name" autocapitalize="words"><div class="err"></div></div>
               <div class="f"><label for="w-date">Date</label><input id="w-date" readonly></div>
             </div>
           </div>
@@ -525,11 +525,11 @@ body>header::after{z-index:1}
       return `<div class="player">
         <div class="player-head"><h3>Child ${i+1}</h3>${players.length>1?`<button type="button" class="btn link" data-remove="${i}">Remove</button>`:""}</div>
         <div class="row">
-          <div class="f"><label for="p${i}-first">First name</label><input id="p${i}-first" value="${esc(p.first)}" data-i="${i}" data-k="first"></div>
-          <div class="f"><label for="p${i}-last">Last name</label><input id="p${i}-last" value="${esc(p.last)}" data-i="${i}" data-k="last"></div>
+          <div class="f"><label for="p${i}-first">First name</label><input id="p${i}-first" autocomplete="off" autocapitalize="words" value="${esc(p.first)}" data-i="${i}" data-k="first"></div>
+          <div class="f"><label for="p${i}-last">Last name</label><input id="p${i}-last" autocomplete="off" autocapitalize="words" value="${esc(p.last)}" data-i="${i}" data-k="last"></div>
         </div>
         <div class="row">
-          <div class="f"><label for="p${i}-dob">Birth date</label><input id="p${i}-dob" type="date" max="${new Date().toISOString().slice(0,10)}" value="${esc(p.dob)}" data-i="${i}" data-k="dob" data-rerender><div class="hint" id="p${i}-hint">${ageNote}</div></div>
+          <div class="f"><label for="p${i}-dob">Birth date</label><input id="p${i}-dob" type="date" autocomplete="off" max="${new Date().toISOString().slice(0,10)}" value="${esc(p.dob)}" data-i="${i}" data-k="dob" data-rerender><div class="hint" id="p${i}-hint">${ageNote}</div></div>
           <div class="f"><label for="p${i}-gender">Boy or girl</label><select id="p${i}-gender" data-i="${i}" data-k="gender" data-rerender><option value="">Choose</option>${["Boy","Girl"].map(g=>`<option ${p.gender===g?"selected":""}>${g}</option>`).join("")}</select></div>
         </div>
         <div class="row">
@@ -537,7 +537,7 @@ body>header::after{z-index:1}
           <div class="f"><label for="p${i}-shirt">Shirt size</label><select id="p${i}-shirt" data-i="${i}" data-k="shirt"><option value="">Choose</option>${SHIRTS.map(s=>`<option ${p.shirt===s?"selected":""}>${s}</option>`).join("")}</select></div>
         </div>
         <div id="p${i}-progs">${progs}</div>
-        <div class="f" style="margin-top:12px"><label for="p${i}-req">Coach or teammate request <span class="opt">(optional, not guaranteed)</span></label><input id="p${i}-req" value="${esc(p.req)}" data-i="${i}" data-k="req"></div>
+        <div class="f" style="margin-top:12px"><label for="p${i}-req">Coach or teammate request <span class="opt">(optional, not guaranteed)</span></label><input id="p${i}-req" autocomplete="off" value="${esc(p.req)}" data-i="${i}" data-k="req"></div>
         <div class="err" id="p${i}-err"></div>
       </div>`;
     }).join("");
