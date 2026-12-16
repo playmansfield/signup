@@ -530,7 +530,7 @@ body>header::after{z-index:1}
           <div class="f"><label for="p${i}-last">Last name</label><input id="p${i}-last" autocomplete="off" autocapitalize="words" value="${esc(p.last)}" data-i="${i}" data-k="last"></div>
         </div>
         <div class="row">
-          <div class="f"><label for="p${i}-dob">Birth date</label><input id="p${i}-dob" type="date" autocomplete="off" max="${new Date().toISOString().slice(0,10)}" value="${esc(p.dob)}" data-i="${i}" data-k="dob" data-rerender><div class="hint" id="p${i}-hint">${ageNote}</div></div>
+          <div class="f"><label for="p${i}-dob-m">Birth date</label><div class="dob3">${["m","d","y"].map((s,k)=>`<input id="p${i}-dob-${s}" autocomplete="off" inputmode="numeric" maxlength="${s==="y"?4:2}" placeholder="${["MM","DD","YYYY"][k]}" aria-label="Birth ${["month","day","year"][k]}" value="${esc(dobPart(p,s))}" data-i="${i}" data-dobpart="${s}">`).join("")}</div><div class="hint" id="p${i}-hint">${ageNote}</div></div>
           <div class="f"><label for="p${i}-gender">Boy or girl</label><select id="p${i}-gender" data-i="${i}" data-k="gender" data-rerender><option value="">Choose</option>${["Boy","Girl"].map(g=>`<option ${p.gender===g?"selected":""}>${g}</option>`).join("")}</select></div>
         </div>
         <div class="row">
@@ -543,9 +543,17 @@ body>header::after{z-index:1}
       </div>`;
     }).join("");
   }
+  // Child birthday boxes: keep what was typed, even if not finished yet
+  function dobPart(p,s){ if(p.dobParts) return p.dobParts[s]||""; if(!p.dob) return ""; const [Y,M,D]=p.dob.split("-"); return {m:M,d:D,y:Y}[s]; }
   function onField(t){
     const i=t.dataset.i; if(i===undefined) return;
     if(t.dataset.prog){ players[i].divs[t.dataset.prog]=t.value; renderFees(); return; }
+    if(t.dataset.dobpart){
+      const P=players[i]; P.dobParts=P.dobParts||{m:dobPart(P,"m"),d:dobPart(P,"d"),y:dobPart(P,"y")}; P.dobParts[t.dataset.dobpart]=t.value;
+      const r=parseDob(P.dobParts.m,P.dobParts.d,P.dobParts.y), nd=(r==="bad"?"":r); P.dobBad=(r==="bad");
+      if(nd!==P.dob){ P.dob=nd; Object.keys(P.divs).forEach(pr=>{ const d=divById(P.divs[pr]); if(d && !eligible(d,P)) P.divs[pr]=""; }); refreshPlayer(+i); }
+      renderFees(); return;
+    }
     const k=t.dataset.k; if(!k) return;
     players[i][k]=t.value;
     if(t.hasAttribute("data-rerender")){
@@ -564,14 +572,18 @@ body>header::after{z-index:1}
     [m,d,y].forEach(el=>el.addEventListener("input",()=>syncDob(id)));
   }
   function syncDob(id){
-    const MONTHS=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
-    let mm=$("#"+id+"-m").value.trim(), dd=$("#"+id+"-d").value.trim(), yy=$("#"+id+"-y").value.trim();
     const h=$("#"+id); h.value=""; h.dataset.bad="";
+    const r=parseDob($("#"+id+"-m").value,$("#"+id+"-d").value,$("#"+id+"-y").value);
+    if(r==="bad") h.dataset.bad="1"; else h.value=r; return r;
+  }
+  function parseDob(mm,dd,yy){
+    const MONTHS=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+    mm=String(mm||"").trim(); dd=String(dd||"").trim(); yy=String(yy||"").trim();
     if(!mm && !dd && !yy) return "";
     const mi=MONTHS.indexOf(mm.slice(0,3).toLowerCase()); const M= mi>=0 ? mi+1 : +mm.replace(/\D/g,""); const D=+dd.replace(/\D/g,""); let Y=+yy.replace(/\D/g,"");
     const dt=new Date(Y,M-1,D);
-    if(!M||!D||yy.length<4||dt.getMonth()!==M-1||dt.getDate()!==D||Y<1900||dt>new Date()){ h.dataset.bad="1"; return "bad"; }
-    h.value=`${Y}-${String(M).padStart(2,"0")}-${String(D).padStart(2,"0")}`; return h.value;
+    if(!M||!D||yy.length<4||dt.getMonth()!==M-1||dt.getDate()!==D||Y<1900||dt>new Date()) return "bad";
+    return `${Y}-${String(M).padStart(2,"0")}-${String(D).padStart(2,"0")}`;
   }
   function checkDob(id){
     const r=syncDob(id), msg = r==="" ? "Required" : r==="bad" ? "Enter a real date, like 04 / 15 / 1985" : "";
@@ -586,7 +598,8 @@ body>header::after{z-index:1}
     if(on && !$("#vol-name").value.trim()) $("#vol-name").value=[$("#g-first").value.trim(),$("#g-last").value.trim()].filter(Boolean).join(" ");
   });
   $("#players").addEventListener("change", e=>onField(e.target));
-  $("#players").addEventListener("input", e=>{ if(e.target.tagName==="INPUT" && e.target.type==="text") onField(e.target); });
+  $("#players").addEventListener("input", e=>{ if(e.target.tagName==="INPUT" && e.target.type==="text") onField(e.target);
+    const s=e.target.dataset.dobpart; if((s==="m"||s==="d") && e.target.value.replace(/\D/g,"").length>=2) document.getElementById(`p${e.target.dataset.i}-dob-${s==="m"?"d":"y"}`)?.focus(); });
   $("#players").addEventListener("click", e=>{ const r=e.target.dataset.remove; if(r!==undefined){ players.splice(+r,1); renderPlayers(); renderFees(); } });
   $("#add-player").addEventListener("click", ()=>{
     const p=blankPlayer(); p.last=$("#g-last").value||""; players.push(p); renderPlayers(); renderFees();
@@ -647,10 +660,11 @@ body>header::after{z-index:1}
       if(!players.length) ok=false;
       players.forEach((p,i)=>{
         const miss=[]; if(!p.first.trim())miss.push("first name"); if(!p.last.trim())miss.push("last name");
-        if(!p.dob)miss.push("birth date"); if(!p.gender)miss.push("boy or girl"); if(p.grade==="")miss.push("school grade");
+        if(p.dobBad)miss.push("a real birth date (like 04 / 15 / 2018)"); else if(!p.dob)miss.push("birth date"); if(!p.gender)miss.push("boy or girl"); if(p.grade==="")miss.push("school grade");
         if(!p.shirt)miss.push("shirt size"); if(!openProgs().some(pr=>p.divs[pr.id]))miss.push("division");
         const e=document.getElementById(`p${i}-err`); if(e) e.textContent=miss.length?`Still needed: ${miss.join(", ")}.`:"";
         if(miss.length){ok=false; first=first||document.getElementById(`p${i}-first`);}
+        ["m","d","y"].forEach(s=>document.getElementById(`p${i}-dob-${s}`)?.classList.toggle("invalid",!!(p.dobBad||!p.dob)));
       });
     }
     if(first) first.focus();
