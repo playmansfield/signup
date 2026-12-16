@@ -856,7 +856,8 @@ body>header::after{z-index:1}
     const thisYear = w(y);
     return {open:false, nextOpen: now < thisYear.opens ? thisYear.opens : w(y+1).opens};
   }
-  const STATUS_NOW = formStatus(SPORT, NOW);
+  const PAUSED = true;   // Basketball is paused for now. Change to false to reopen sign-ups.
+  const STATUS_NOW = PAUSED ? {open:false, nextOpen: formStatus(SPORT, NOW).nextOpen || NOW} : formStatus(SPORT, NOW);
   const longDate = d => d.toLocaleDateString("en-US",{timeZone:TZ,weekday:"long",month:"long",day:"numeric",year:"numeric"});
   if(!STATUS_NOW.open){
     // Closed: label the page with the upcoming season instead of the one that just ended
@@ -869,6 +870,8 @@ body>header::after{z-index:1}
       $("#view-parent").hidden=true; $("#closed-card").hidden=false; $("#tabs").hidden=true;
       $("#closed-title").textContent = `${ACTIVE.name} sign-ups are closed`;
       $("#closed-msg").textContent = msg; $("#closed-remind").href = REMINDER_URL;
+      if(PAUSED){ document.title="Basketball | Johnny Cake Park Foundation"; $("#hdr-title").textContent="Basketball"; $("#closed-title").textContent="Basketball sign-ups aren't open";
+        $("#closed-msg").textContent="Basketball isn't being offered right now. Questions? Email athletics@playmansfield.com."; $("#closed-remind").parentNode.hidden=true; }
     } else {
       $("#demo-banner").insertAdjacentHTML("beforeend", ` <strong>Live, this form is closed right now:</strong> ${esc(msg)} The form is shown anyway so you can review it.`);
     }

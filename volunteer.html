@@ -124,13 +124,13 @@ label.check input{margin-top:3px}
 .f input[type=date]{max-width:220px}
 </style>
 </head><body>
-<div class="jc-top"><div class="jc-in"><a class="jc-brand" href="/"><img src="/img/shield-baseball.webp" alt="Mansfield Youth Baseball and Softball"><img src="/img/shield-basketball.webp" alt="Mansfield Youth Basketball"><span>Johnny Cake Park Foundation</span></a><a class="jc-home" href="/">Home</a></div></div>
+<div class="jc-top"><div class="jc-in"><a class="jc-brand" href="/"><img src="/img/shield-baseball.webp" alt="Mansfield Youth Baseball and Softball"><span>Johnny Cake Park Foundation</span></a><a class="jc-home" href="/">Home</a></div></div>
 
 <header>
   <div class="wrap">
     <div class="eyebrow">Johnny Cake Park Foundation · Mansfield, AR</div>
     <h1>Coach &amp; volunteer sign-up</h1>
-    <p>Help with Mansfield Youth Baseball and Softball or Mansfield Youth Basketball. You don't need to have a child playing.</p>
+    <p>Help with Mansfield Youth Baseball and Softball. You don't need to have a child playing.</p>
   </div>
 </header>
 
@@ -139,11 +139,10 @@ label.check input{margin-top:3px}
     <form id="form" novalidate>
       <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
       <div class="welcome" id="welcome" hidden><span>Welcome back, <b id="wb-name"></b>!</span><button type="button" class="btn" id="wb-fill">Fill in my info</button><button type="button" class="linkish" id="wb-forget">Not me</button></div>
-      <div class="f">
+      <div class="f" hidden>
         <label id="sports-label">I'd like to help with</label>
         <div class="sports" id="sports" role="group" aria-labelledby="sports-label">
-          <label class="sport"><input type="checkbox" value="baseball"><span><b>Baseball &amp; Softball</b><small>Bambino, tee ball, baseball and softball</small></span></label>
-          <label class="sport"><input type="checkbox" value="basketball"><span><b>Basketball</b><small>Ages 4–5 through 6th grade</small></span></label>
+          <label class="sport"><input type="checkbox" value="baseball" checked><span><b>Baseball &amp; Softball</b><small>Bambino, tee ball, baseball and softball</small></span></label>
         </div>
         <div class="err" id="sports-err"></div>
       </div>
@@ -233,7 +232,7 @@ label.check input{margin-top:3px}
     setErr($("#"+id),msg); ["m","d","y"].forEach(s=>$("#"+id+"-"+s).classList.toggle("invalid",!!msg)); return !msg;
   }
 
-  $("#sports").addEventListener("change", renderDivs);
+  $("#sports").addEventListener("change", renderDivs); renderDivs();
 
   // Phone numbers format themselves as (479) 555-0123 while typing (and from autofill, dropping a leading +1)
   function fmtPhone(v){ let d=String(v).replace(/\D/g,""); if(d.length===11&&d[0]==="1") d=d.slice(1); d=d.slice(0,10);
@@ -325,7 +324,7 @@ label.check input{margin-top:3px}
 </script>
 <footer class="org-foot">
   <div class="wrap">
-    <p><strong>Mansfield Youth Baseball and Softball</strong> and <strong>Mansfield Youth Basketball</strong> are programs of <strong>Johnny Cake Park Foundation, Inc.</strong>, a 501(c)(3) nonprofit organization.</p>
+    <p><strong>Mansfield Youth Baseball and Softball</strong> is a program of <strong>Johnny Cake Park Foundation, Inc.</strong>, a 501(c)(3) nonprofit organization.</p>
     <p><span class="org-ein" hidden>EIN <span id="org-ein"></span> &middot; </span>323 S Main Ave, Mansfield, AR 72944 &middot; <a href="mailto:athletics@playmansfield.com">athletics@playmansfield.com</a></p>
   </div>
 </footer>
