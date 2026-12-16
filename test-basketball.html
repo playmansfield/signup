@@ -247,14 +247,13 @@ body>header::after{z-index:1}
           </div>
 
           <div class="step" data-step="2" hidden>
-            <h2>Emergency and medical</h2>
-            <p class="lede">Coaches carry this on game days. It is shared only with your child's coaches and park safety staff.</p>
+            <h2>Emergency contact</h2>
+            <p class="lede">Coaches carry this on game days. It is shared only with your child's coaches.</p>
             <div class="row">
               <div class="f"><label for="e-name">Emergency contact (not a parent above)</label><input id="e-name" data-req autocomplete="off" autocapitalize="words"><div class="err"></div></div>
               <div class="f"><label for="e-phone">Their phone</label><input id="e-phone" type="tel" data-req autocomplete="off"><div class="err"></div></div>
             </div>
             <div class="f"><label for="e-rel">Relationship to player</label><input id="e-rel" data-req><div class="err"></div></div>
-            <div class="f"><label for="m-notes">Allergies, medical conditions or medications coaches should know about</label><label class="check" style="margin:6px 0 8px"><input type="checkbox" id="m-none"><span>None for any of my children</span></label><div id="m-notes-wrap"><textarea id="m-notes" data-req placeholder="List them for each child"></textarea></div><div class="err"></div></div>
           </div>
 
           <div class="step" data-step="3" hidden>
@@ -474,7 +473,7 @@ body>header::after{z-index:1}
     return from.some(id=>ownDivision(divById(id),p)) && (!d.gender || d.gender===p.gender);
   }
   function eligible(d,p){ return ownDivision(d,p) || playsUp(d,p); }
-  const blankPlayer = () => ({first:"",last:"",dob:"",gender:"",grade:"",shirt:"",req:"",j1:"",j2:"",j3:"",divs:{}});
+  const blankPlayer = () => ({first:"",last:"",dob:"",gender:"",grade:"",shirt:"",req:"",j1:"",j2:"",j3:"",med:"",medNone:false,divs:{}});
 
   // ---- Example family (demo only) ----
   const EXAMPLE = {"g-first":"Dana","g-last":"Whitfield","g-email":"dana.whitfield@example.com","g-phone":"(479) 555-0142",
@@ -529,6 +528,7 @@ body>header::after{z-index:1}
           <div class="f"><label for="p${i}-shirt">Shirt size</label><select id="p${i}-shirt" data-i="${i}" data-k="shirt"><option value="">Choose</option>${SHIRTS.map(s=>`<option ${p.shirt===s?"selected":""}>${s}</option>`).join("")}</select></div>
         </div>
         <div id="p${i}-progs">${progs}</div>
+        <div class="f" style="margin-top:12px"><label for="p${i}-med">Allergies, medical conditions or medications coaches should know about</label><label class="check" style="margin:6px 0 8px"><input type="checkbox" id="p${i}-mednone" data-i="${i}" data-k="medNone" ${p.medNone?"checked":""}><span>None</span></label><div id="p${i}-medwrap" ${p.medNone?"hidden":""}><textarea id="p${i}-med" data-i="${i}" data-k="med">${esc(p.med||"")}</textarea></div></div>
         <div class="f" style="margin-top:12px"><label for="p${i}-j1">Jersey number request <span class="opt">(optional, in order of preference, not guaranteed)</span></label><div class="jersey3">${["j1","j2","j3"].map((k,n)=>`<input id="p${i}-${k}" autocomplete="off" inputmode="numeric" maxlength="2" placeholder="${["1st","2nd","3rd"][n]} choice" aria-label="${["First","Second","Third"][n]} choice jersey number" value="${esc(p[k]||"")}" data-i="${i}" data-k="${k}">`).join("")}</div></div>
         <div class="f" style="margin-top:12px"><label for="p${i}-req">Coach or teammate request <span class="opt">(optional, not guaranteed)</span></label><input id="p${i}-req" autocomplete="off" value="${esc(p.req)}" data-i="${i}" data-k="req"></div>
         <div class="err" id="p${i}-err"></div>
@@ -547,6 +547,7 @@ body>header::after{z-index:1}
       renderFees(); return;
     }
     const k=t.dataset.k; if(!k) return;
+    if(k==="medNone"){ players[i].medNone=t.checked; const w=document.getElementById(`p${i}-medwrap`); if(w) w.hidden=t.checked; return; }
     if(/^j[123]$/.test(k)){ const d=t.value.replace(/\D/g,"").slice(0,2); if(d!==t.value) t.value=d; }
     players[i][k]=t.value;
     if(t.hasAttribute("data-rerender")){
@@ -558,7 +559,6 @@ body>header::after{z-index:1}
   // Head coaches must be 18 or older; assistant coaches and other volunteers have no age limit
   const ADULT_MAX = (()=>{ const d=new Date(); d.setFullYear(d.getFullYear()-18); return d.toISOString().slice(0,10); })();
   dobBoxes("vol-dob");
-  $("#m-none").addEventListener("change",()=>{ const on=$("#m-none").checked; $("#m-notes-wrap").hidden=on; if(on){ setErr($("#m-notes"),""); } });
   // Birthday as Month / Day / Year boxes so phones can autofill it.
   function dobBoxes(id){
     const m=$("#"+id+"-m"), d=$("#"+id+"-d"), y=$("#"+id+"-y");
@@ -592,7 +592,7 @@ body>header::after{z-index:1}
     if(on && !$("#vol-name").value.trim()) $("#vol-name").value=[$("#g-first").value.trim(),$("#g-last").value.trim()].filter(Boolean).join(" ");
   });
   $("#players").addEventListener("change", e=>onField(e.target));
-  $("#players").addEventListener("input", e=>{ if(e.target.tagName==="INPUT" && e.target.type==="text") onField(e.target);
+  $("#players").addEventListener("input", e=>{ if((e.target.tagName==="INPUT" && e.target.type==="text") || e.target.tagName==="TEXTAREA") onField(e.target);
     const s=e.target.dataset.dobpart; if((s==="m"||s==="d") && e.target.value.replace(/\D/g,"").length>=2) document.getElementById(`p${e.target.dataset.i}-dob-${s==="m"?"d":"y"}`)?.focus(); });
   $("#players").addEventListener("click", e=>{ const r=e.target.dataset.remove; if(r!==undefined){ players.splice(+r,1); renderPlayers(); renderFees(); } });
   $("#add-player").addEventListener("click", ()=>{
@@ -658,7 +658,7 @@ body>header::after{z-index:1}
       players.forEach((p,i)=>{
         const miss=[]; if(!p.first.trim())miss.push("first name"); if(!p.last.trim())miss.push("last name");
         if(p.dobBad)miss.push("a real birth date (like 04 / 15 / 2018)"); else if(!p.dob)miss.push("birth date"); if(!p.gender)miss.push("boy or girl"); if(p.grade==="")miss.push("school grade");
-        if(!p.shirt)miss.push("shirt size"); if(!openProgs().some(pr=>p.divs[pr.id]))miss.push("division");
+        if(!p.shirt)miss.push("shirt size"); if(!p.medNone && !(p.med||"").trim())miss.push("allergies or medical conditions (or check None)"); if(!openProgs().some(pr=>p.divs[pr.id]))miss.push("division");
         const e=document.getElementById(`p${i}-err`); if(e) e.textContent=miss.length?`Still needed: ${miss.join(", ")}.`:"";
         if(miss.length){ok=false; first=first||document.getElementById(`p${i}-first`);}
         ["m","d","y"].forEach(s=>document.getElementById(`p${i}-dob-${s}`)?.classList.toggle("invalid",!!(p.dobBad||!p.dob)));
@@ -691,10 +691,10 @@ body>header::after{z-index:1}
         volunteerRole:c("g-volunteer")?[...document.querySelectorAll("#vol-roles input:checked")].map(x=>x.value).join(", "):"",
         volunteerDivisions:c("g-volunteer")?[...document.querySelectorAll('#vol-divs input:checked')].map(x=>x.value).join(", "):"",
         backgroundCheckConsent:!c("g-volunteer")?"":c("vol-consent")?"Yes – "+new Date().toLocaleDateString("en-US"):"No",emergencyName:v("e-name"),emergencyPhone:v("e-phone"),emergencyRelation:v("e-rel"),
-        medicalNotes:c("m-none")?"None":v("m-notes"),codeOfConduct:c("w-conduct")?"Agreed – "+new Date().toLocaleDateString("en-US"):"",signedBy:v("w-sign"),signedDate:v("w-date")},
+        codeOfConduct:c("w-conduct")?"Agreed – "+new Date().toLocaleDateString("en-US"):"",signedBy:v("w-sign"),signedDate:v("w-date")},
       registrations:entries().map(x=>({program:x.prog.id,programName:x.prog.name,division:x.d.name+(playsUp(x.d,x.p)?" (playing up)":""),divisionId:x.d.id,
         playerFirst:x.p.first.trim(),playerLast:x.p.last.trim(),dob:x.p.dob,gender:x.p.gender,grade:gradeLabel(x.p.grade),
-        ageOnCutoff:ageOn(x.p.dob),shirt:x.p.shirt,jerseyChoices:["j1","j2","j3"].map((k,n)=>x.p[k]?["1st","2nd","3rd"][n]+": "+x.p[k]:"").filter(Boolean).join(", "),request:x.p.req.trim(),fee:x.prog.fee}))
+        ageOnCutoff:ageOn(x.p.dob),shirt:x.p.shirt,medical:x.p.medNone?"None":(x.p.med||"").trim(),jerseyChoices:["j1","j2","j3"].map((k,n)=>x.p[k]?["1st","2nd","3rd"][n]+": "+x.p[k]:"").filter(Boolean).join(", "),request:x.p.req.trim(),fee:x.prog.fee}))
     };
   }
 
@@ -764,7 +764,7 @@ body>header::after{z-index:1}
       .then(r=>r.json()).then(d=>{ if(d && d.url) return d.url; throw new Error((d&&d.error)||"no link"); });
   }
   $("#restart").addEventListener("click",()=>{
-    $("#form").reset(); $("#vol-box").hidden=true; $("#m-notes-wrap").hidden=false; players=[blankPlayer()];
+    $("#form").reset(); $("#vol-box").hidden=true; players=[blankPlayer()];
     document.querySelectorAll(".invalid").forEach(el=>el.classList.remove("invalid"));
     document.querySelectorAll(".err").forEach(el=>el.textContent="");
     setDate(); step=0; renderPlayers(); renderFees(); renderSteps();
