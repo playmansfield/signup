@@ -156,12 +156,7 @@ label.check input{margin-top:3px}
         <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" data-req autocomplete="email" autocapitalize="off" spellcheck="false"><div class="err"></div></div>
         <div class="f"><label for="phone">Cell phone</label><input id="phone" name="tel" type="tel" data-req autocomplete="tel"><div class="err"></div></div>
       </div>
-      <div class="f"><label for="addr">Street address</label><input id="addr" name="street-address" data-req autocomplete="street-address" autocapitalize="words"><div class="err"></div></div>
-      <div class="row3">
-        <div class="f"><label for="city">City</label><input id="city" name="city" data-req autocomplete="address-level2" autocapitalize="words"><div class="err"></div></div>
-        <div class="f"><label for="state">State</label><input id="state" name="state" data-req autocomplete="address-level1"><div class="err"></div></div>
-        <div class="f"><label for="zip">ZIP</label><input id="zip" name="postal-code" data-req inputmode="numeric" autocomplete="postal-code" maxlength="10"><div class="err"></div></div>
-      </div>
+      <div class="f" style="max-width:220px"><label for="zip">ZIP</label><input id="zip" name="postal-code" data-req inputmode="numeric" autocomplete="postal-code" maxlength="10"><div class="err"></div></div>
       <div class="f"><label for="kids">Your child or children playing <span class="opt">(optional)</span></label><input id="kids" autocomplete="off" placeholder="Name and division, if you have a child signing up"></div>
       <p class="fine">Head coaches must pass a background screen before working with players.</p>
       <div class="f"><label class="check"><input type="checkbox" id="consent"><span>I consent to a background screen by Johnny Cake Park Foundation, Inc. I understand I may be contacted for more information to complete it. <span class="opt">(Required for head coaches)</span></span></label><div class="hint">The screen checks only sex offender registries and local school district exclusion lists. It is similar to the screen used to volunteer or visit at school, and the Foundation only receives a pass or flagged result.</div><div class="err" id="consent-err"></div></div>
@@ -256,7 +251,7 @@ label.check input{margin-top:3px}
     if(!ok){ first.focus(); return; }
     const v = id => $("#"+id).value.trim();
     const payload = { kind:"volunteer", test:TEST, website:$("#website").value,
-      volunteer:{ sports:picked(), name:v("name"), dob:v("dob"), email:v("email"), phone:v("phone"), address:v("addr"), city:v("city"), state:v("state"), zip:v("zip"),
+      volunteer:{ sports:picked(), name:v("name"), dob:v("dob"), email:v("email"), phone:v("phone"), zip:v("zip"),
         players:v("kids"), divisions:pickedDivisions(), role:[...document.querySelectorAll("#roles input:checked")].map(x=>x.value).join(", "),
         consent:$("#consent").checked?"Yes – "+new Date().toLocaleDateString("en-US"):"No" } };
     const btn=$("#submit"); btn.disabled=true; btn.textContent="Sending…"; $("#submit-err").textContent="";

@@ -214,12 +214,7 @@ body>header::after{z-index:1}
               <div class="f"><label for="g-email">Email</label><input id="g-email" name="email" type="email" data-req autocomplete="email" autocapitalize="off" spellcheck="false"><div class="err"></div></div>
               <div class="f"><label for="g-phone">Cell phone</label><input id="g-phone" name="tel" type="tel" data-req autocomplete="tel"><div class="err"></div></div>
             </div>
-            <div class="f"><label for="g-addr">Street address</label><input id="g-addr" name="street-address" data-req autocomplete="street-address" autocapitalize="words"><div class="err"></div></div>
-            <div class="row three">
-              <div class="f"><label for="g-city">City</label><input id="g-city" name="city" data-req autocomplete="address-level2" autocapitalize="words"><div class="err"></div></div>
-              <div class="f"><label for="g-state">State</label><input id="g-state" name="state" data-req autocomplete="address-level1"><div class="err"></div></div>
-              <div class="f"><label for="g-zip">ZIP</label><input id="g-zip" name="postal-code" data-req inputmode="numeric" autocomplete="postal-code" maxlength="10"><div class="err"></div></div>
-            </div>
+            <div class="f" style="max-width:220px"><label for="g-zip">ZIP</label><input id="g-zip" name="postal-code" data-req inputmode="numeric" autocomplete="postal-code" maxlength="10"><div class="err"></div></div>
             <div class="f"><label for="g2-name">Second parent or guardian <span class="opt">(optional)</span></label><input id="g2-name" autocomplete="off" placeholder="Name and cell phone"></div>
             <div class="f"><label class="check"><input type="checkbox" id="g-volunteer"> I'm interested in coaching or volunteering this season</label></div>
             <div id="vol-box" class="vol-box" hidden>
@@ -685,7 +680,7 @@ body>header::after{z-index:1}
     return {
       confirmation:conf, submittedAt:new Date().toISOString(), payMethod:pay==="card"?"Square (online)":"Cash or check (in person)",
       season:SEASONS[SPORT], ageCutoff:CUTOFF_LABEL, familyTotal:f.total, siblingDiscount:f.disc, multiSportDiscount:f.multi, website:v("website"),
-      family:{parentFirst:v("g-first"),parentLast:v("g-last"),email:v("g-email"),phone:v("g-phone"),address:v("g-addr"),city:v("g-city"),state:v("g-state"),zip:v("g-zip"),
+      family:{parentFirst:v("g-first"),parentLast:v("g-last"),email:v("g-email"),phone:v("g-phone"),zip:v("g-zip"),
         secondParent:v("g2-name"),volunteer:c("g-volunteer")?"Yes":"",
         volunteerName:c("g-volunteer")?v("vol-name"):"",volunteerDob:c("g-volunteer")?v("vol-dob"):"",
         volunteerRole:c("g-volunteer")?[...document.querySelectorAll("#vol-roles input:checked")].map(x=>x.value).join(", "):"",
