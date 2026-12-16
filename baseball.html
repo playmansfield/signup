@@ -468,7 +468,7 @@ body>header::after{z-index:1}
     return a;
   }
   function ownDivision(d,p){
-    if(d.rule==="age"){ const a=ageOn(p.dob); return a!==null && a>=d.min && a<=d.max; }
+    if(d.rule==="age"){ const a=ageOn(p.dob); return a!==null && a>=d.min && a<=d.max && (!d.gender || d.gender===p.gender); }
     if(p.grade===""||p.grade==null) return false;
     const g=+p.grade; if(g<d.min||g>d.max) return false;
     return !d.gender || d.gender===p.gender;
