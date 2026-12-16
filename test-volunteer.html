@@ -43,7 +43,7 @@ h2{font-size:24px;margin-bottom:4px}
 .f{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
 label{font-weight:600;font-size:14px}
 .opt{font-weight:400;color:var(--muted)}
-input[type=email],input[type=text]{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}
+input:not([type]),input[type=email],input[type=text],input[type=tel]{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}
 .invalid{border-color:var(--bad)!important}
 .err{color:var(--bad);font-size:13px}
 .sports{display:grid;gap:8px;margin:4px 0 0}
@@ -62,7 +62,7 @@ a{color:inherit}
 [hidden]{display:none!important}
 input[type=date]{min-height:42px;text-align:left}
 input[type=date]::-webkit-date-and-time-value{text-align:left}
-.dob3{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px}.dob3 input{text-align:center}
+.dob3{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px}.dob3 input{text-align:center;min-width:0}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
