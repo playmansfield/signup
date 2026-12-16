@@ -122,6 +122,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .vol-note{margin:0 0 10px;font-size:14px;color:var(--muted)}
 input[type=date]{min-height:42px;text-align:left}
 input[type=date]::-webkit-date-and-time-value{text-align:left}
+.dob3{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px}.dob3 input{text-align:center}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -221,7 +222,7 @@ body>header::after{z-index:1}
               <p class="vol-note">All coaches and volunteers must pass a background check before working with players.</p>
               <div class="row">
                 <div class="f"><label for="vol-name">Coach/volunteer full legal name</label><input id="vol-name" data-req autocomplete="name" autocapitalize="words"><div class="err"></div></div>
-                <div class="f"><label for="vol-dob">Coach/volunteer date of birth</label><input id="vol-dob" type="date" data-req autocomplete="bday"><div class="err"></div></div>
+                <div class="f"><label for="vol-dob-m">Coach/volunteer date of birth</label><div class="dob3"><input id="vol-dob-m" name="bday-month" autocomplete="bday-month" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Birth month"><input id="vol-dob-d" name="bday-day" autocomplete="bday-day" inputmode="numeric" maxlength="2" placeholder="DD" aria-label="Birth day"><input id="vol-dob-y" name="bday-year" autocomplete="bday-year" inputmode="numeric" maxlength="4" placeholder="YYYY" aria-label="Birth year"></div><input type="hidden" id="vol-dob"><div class="err"></div></div>
               </div>
               <div class="f"><label>How would you like to help?</label><div class="vol-roles" id="vol-roles">
                 <label class="check"><input type="checkbox" value="Head coach"> Head coach <span class="opt">(must be 18 or older)</span></label>
@@ -552,7 +553,28 @@ body>header::after{z-index:1}
   }
   // Head coaches must be 18 or older; assistant coaches and other volunteers have no age limit
   const ADULT_MAX = (()=>{ const d=new Date(); d.setFullYear(d.getFullYear()-18); return d.toISOString().slice(0,10); })();
-  $("#vol-dob").max = new Date().toISOString().slice(0,10);
+  dobBoxes("vol-dob");
+  // Birthday as Month / Day / Year boxes so phones can autofill it.
+  function dobBoxes(id){
+    const m=$("#"+id+"-m"), d=$("#"+id+"-d"), y=$("#"+id+"-y");
+    [m,d].forEach((el,k)=>el.addEventListener("input",()=>{ if(el.value.replace(/\D/g,"").length>=2) [d,y][k].focus(); }));
+    [m,d,y].forEach(el=>el.addEventListener("input",()=>syncDob(id)));
+  }
+  function syncDob(id){
+    const MONTHS=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+    let mm=$("#"+id+"-m").value.trim(), dd=$("#"+id+"-d").value.trim(), yy=$("#"+id+"-y").value.trim();
+    const h=$("#"+id); h.value=""; h.dataset.bad="";
+    if(!mm && !dd && !yy) return "";
+    const mi=MONTHS.indexOf(mm.slice(0,3).toLowerCase()); const M= mi>=0 ? mi+1 : +mm.replace(/\D/g,""); const D=+dd.replace(/\D/g,""); let Y=+yy.replace(/\D/g,"");
+    const dt=new Date(Y,M-1,D);
+    if(!M||!D||yy.length<4||dt.getMonth()!==M-1||dt.getDate()!==D||Y<1900||dt>new Date()){ h.dataset.bad="1"; return "bad"; }
+    h.value=`${Y}-${String(M).padStart(2,"0")}-${String(D).padStart(2,"0")}`; return h.value;
+  }
+  function checkDob(id){
+    const r=syncDob(id), msg = r==="" ? "Required" : r==="bad" ? "Enter a real date, like 04 / 15 / 1985" : "";
+    setErr($("#"+id),msg); ["m","d","y"].forEach(s=>$("#"+id+"-"+s).classList.toggle("invalid",!!msg)); return !msg;
+  }
+
   // Coach/volunteer: ask for name, birth date, what they'd coach, and background check consent
   $("#vol-divs").innerHTML = DIVISIONS.filter(d=>d.prog===SPORT).map(d=>d.name).concat(["Wherever needed"])
     .map(n=>`<label class="check"><input type="checkbox" value="${esc(n)}"> ${esc(n)}</label>`).join("");
@@ -611,8 +633,9 @@ body>header::after{z-index:1}
       const roles=[...document.querySelectorAll("#vol-roles input:checked")].map(x=>x.value);
       $("#vol-roles-err").textContent = roles.length ? "" : "Choose at least one";
       if(!roles.length){ ok=false; first=first||$("#vol-roles input"); }
-      if(roles.includes("Head coach") && $("#vol-dob").value && $("#vol-dob").value > ADULT_MAX){
-        setErr($("#vol-dob"),"Head coaches must be 18 or older."); ok=false; first=first||$("#vol-dob");
+      if(!checkDob("vol-dob")){ ok=false; first=first||$("#vol-dob-m"); }
+      else if(roles.includes("Head coach") && $("#vol-dob").value && $("#vol-dob").value > ADULT_MAX){
+        setErr($("#vol-dob"),"Head coaches must be 18 or older."); ok=false; first=first||$("#vol-dob-m");
       }
     }
     sec.querySelectorAll("[data-req-check]").forEach(el=>{ if(el.closest("[hidden]")) return; const msg=el.checked?"":"Please check to continue"; setErr(el,msg); if(msg){ok=false; first=first||el;} });
