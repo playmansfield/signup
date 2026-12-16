@@ -229,6 +229,14 @@ label.check input{margin-top:3px}
 
   $("#sports").addEventListener("change", renderDivs);
 
+  // Phone numbers format themselves as (479) 555-0123 while typing (and from autofill, dropping a leading +1)
+  function fmtPhone(v){ let d=String(v).replace(/\D/g,""); if(d.length===11&&d[0]==="1") d=d.slice(1); d=d.slice(0,10);
+    if(!d) return ""; if(d.length<4) return "("+d; if(d.length<7) return "("+d.slice(0,3)+") "+d.slice(3); return "("+d.slice(0,3)+") "+d.slice(3,6)+"-"+d.slice(6); }
+  document.addEventListener("input", e=>{ const el=e.target; if(el.type!=="tel") return;
+    if(e.inputType && e.inputType.indexOf("delete")===0) return;   // let backspace work naturally
+    el.value=fmtPhone(el.value); });
+  document.addEventListener("change", e=>{ if(e.target.type==="tel") e.target.value=fmtPhone(e.target.value); }, true);
+
   function setErr(el,msg){ const e=el.closest(".f").querySelector(".err"); if(e) e.textContent=msg||""; el.classList.toggle("invalid",!!msg); }
   $("#form").addEventListener("submit", async e=>{
     e.preventDefault();
@@ -236,6 +244,7 @@ label.check input{margin-top:3px}
     document.querySelectorAll("[data-req]").forEach(el=>{
       let msg = el.value.trim() ? "" : "Required";
       if(!msg && el.type==="email" && !/^\S+@\S+\.\S+$/.test(el.value)) msg="Enter an email like name@example.com";
+      if(!msg && el.type==="tel"){ el.value=fmtPhone(el.value); if(el.value.replace(/\D/g,"").length!==10) msg="Enter a 10-digit phone number, like (479) 555-0123"; }
       setErr(el,msg); if(msg){ ok=false; first=first||el; }
     });
     const roles=[...document.querySelectorAll("#roles input:checked")].map(x=>x.value);
