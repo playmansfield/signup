@@ -361,7 +361,7 @@ body>header::after{z-index:1}
   const FORM_SPORT = "baseball";
   // Age cutoff and season roll over by themselves each year:
   // age-based divisions use the most recent August 31; the season year follows today's date.
-  const SIBLING_DISCOUNT = 0;                // off each additional child (paused for now; set back to 10 to restore)
+  const SIBLING_DISCOUNTS = { baseball: 10, basketball: 0 };   // $ off each additional child in the same family, per sport
   // Reminder sign-up page, linked from the "closed" message.
   const REMINDER_URL = "https://reminders.playmansfield.com";
   // When each form is open, in Central time no matter where the visitor is.
@@ -395,7 +395,7 @@ body>header::after{z-index:1}
     {id:"basketball", name:"Basketball",          open:true, fee:60}
   ];
   const DIVISIONS = [
-    {id:"4U-TB",  prog:"baseball", name:"4U Bambino",   rule:"age",   min:3,  max:4},
+    {id:"4U-TB",  prog:"baseball", name:"4U Bambino",   rule:"age",   min:3,  max:4, fee:20, noSiblingDiscount:true},
     {id:"6U-TB",  prog:"baseball", name:"6U Tee Ball",  rule:"age",   min:5,  max:6},
     {id:"8U-BB",  prog:"baseball", name:"8U Baseball",  rule:"age",   min:7,  max:8, gender:"Boy"},
     {id:"8U-SB",  prog:"baseball", name:"8U Softball",  rule:"age",   min:7,  max:8, gender:"Girl"},
@@ -447,6 +447,8 @@ body>header::after{z-index:1}
   window.addEventListener("hashchange", ()=>location.reload());
   PROGRAMS.forEach(p=>p.open = p.id===SPORT);
   const ACTIVE = PROGRAMS.find(p=>p.id===SPORT);
+  const SIBLING_DISCOUNT = SIBLING_DISCOUNTS[SPORT] || 0;
+  const feeOf = x => (x.d && x.d.fee != null) ? x.d.fee : x.prog.fee;   // a division can have its own fee (4U Bambino)
   const TEXT = {
     baseball:{title:`${SEASONS.baseball} Baseball & Softball Registration`, sub:"Bambino, Tee Ball, Baseball and Softball. One form for every child in the family.",
       lede:`Add each child, then choose their division. Divisions go by age on <b>${CUTOFF_LABEL}</b>.`, sports:"baseball, softball and T-ball"},
@@ -456,7 +458,7 @@ body>header::after{z-index:1}
   document.title = TEXT.title;
   $("#hdr-title").textContent = TEXT.title; $("#hdr-sub").textContent = TEXT.sub;
   $("#players-lede").innerHTML = TEXT.lede; $("#w-sports").textContent = TEXT.sports;
-  $("#fee-hint").textContent = `$${ACTIVE.fee} per child.` + (SIBLING_DISCOUNT ? ` $${SIBLING_DISCOUNT} off each additional child.` : "");
+  $("#fee-hint").textContent = `$${ACTIVE.fee} per child` + DIVISIONS.filter(d=>d.prog===SPORT && d.fee!=null).map(d=>` ($${d.fee} for ${d.name})`).join("") + "." + (SIBLING_DISCOUNT ? ` $${SIBLING_DISCOUNT} off each additional child` + (DIVISIONS.some(d=>d.prog===SPORT&&d.noSiblingDiscount) ? ` (${DIVISIONS.filter(d=>d.prog===SPORT&&d.noSiblingDiscount).map(d=>d.name).join(", ")} not included).` : ".") : "");
   const openProgs = () => PROGRAMS.filter(p=>p.open);
 
   function ageOn(dob){
@@ -503,7 +505,7 @@ body>header::after{z-index:1}
       const opts = DIVISIONS.filter(d=>d.prog===pr.id).map(d=>{
         const ok=eligible(d,p);
         const sub = (d.rule==="age" ? `Ages ${d.min}–${d.max}`+(d.gender? " · "+d.gender+"s":"") : (d.gender? d.gender+"s":"Coed")) + (playsUp(d,p) ? " · Playing up" : "");
-        return `<label class="div-opt"><input type="radio" name="div-${pr.id}-${i}" value="${d.id}" ${p.divs[pr.id]===d.id?"checked":""} ${ok?"":"disabled"} data-i="${i}" data-prog="${pr.id}"><span><b>${d.name}</b><small>${sub} · ${money(pr.fee)}</small></span></label>`;
+        return `<label class="div-opt"><input type="radio" name="div-${pr.id}-${i}" value="${d.id}" ${p.divs[pr.id]===d.id?"checked":""} ${ok?"":"disabled"} data-i="${i}" data-prog="${pr.id}"><span><b>${d.name}</b><small>${sub} · ${money(d.fee != null ? d.fee : pr.fee)}</small></span></label>`;
       }).join("");
       const none = `<label class="div-opt"><input type="radio" name="div-${pr.id}-${i}" value="" ${!p.divs[pr.id]?"checked":""} data-i="${i}" data-prog="${pr.id}"><span><b>Not playing</b><small>Skip this sport</small></span></label>`;
       return `<div class="prog"><h4>Division</h4><div class="divs" role="radiogroup" aria-label="Division for child ${i+1}">${openProgs().length>1?none:""}${opts}</div></div>`;
@@ -613,11 +615,12 @@ body>header::after{z-index:1}
   }
   function feeBreakdown(){
     const e=entries();
-    const kids=players.filter(p=>openProgs().some(pr=>p.divs[pr.id])).length;
+    // Sibling discount: $ off each additional child, counting only divisions that allow it (not 4U Bambino)
+    const kids=players.filter(p=>openProgs().some(pr=>{ const d=divById(p.divs[pr.id]); return d && !d.noSiblingDiscount; })).length;
     const disc=Math.max(0,kids-1)*SIBLING_DISCOUNT;
     const multi=players.reduce((s,p)=>{const n=openProgs().filter(pr=>p.divs[pr.id]).length; return s+Math.max(0,n-1)*MULTI_SPORT_DISCOUNT;},0);
-    const total=e.reduce((s,x)=>s+x.prog.fee,0)-disc-multi;
-    return {lines:e.map(x=>({label:`${x.p.first||"Child"} · ${x.d.name}`,amt:x.prog.fee})),disc,multi,total:Math.max(0,total)};
+    const total=e.reduce((s,x)=>s+feeOf(x),0)-disc-multi;
+    return {lines:e.map(x=>({label:`${x.p.first||"Child"} · ${x.d.name}`,amt:feeOf(x)})),disc,multi,total:Math.max(0,total)};
   }
   function renderFees(){
     const f=feeBreakdown(), box=$("#fee-lines");
@@ -678,7 +681,7 @@ body>header::after{z-index:1}
   function renderReview(){
     const f=feeBreakdown();
     $("#review").innerHTML=`<div class="tablebox"><table><thead><tr><th>Player</th><th>Sport</th><th>Division</th><th class="num">Fee</th></tr></thead><tbody>`
-      +entries().map(x=>`<tr><td>${esc(x.p.first)} ${esc(x.p.last)}</td><td>${x.prog.name}</td><td>${x.d.name}</td><td class="num">${money(x.prog.fee)}</td></tr>`).join("")
+      +entries().map(x=>`<tr><td>${esc(x.p.first)} ${esc(x.p.last)}</td><td>${x.prog.name}</td><td>${x.d.name}</td><td class="num">${money(feeOf(x))}</td></tr>`).join("")
       +(f.disc?`<tr><td colspan="3">Sibling discount</td><td class="num">−${money(f.disc)}</td></tr>`:"")
       +(f.multi?`<tr><td colspan="3">Multi-sport discount</td><td class="num">−${money(f.multi)}</td></tr>`:"")
       +`<tr><td colspan="3"><b>Total</b></td><td class="num"><b>${money(f.total)}</b></td></tr></tbody></table></div>`
@@ -701,7 +704,7 @@ body>header::after{z-index:1}
         codeOfConduct:c("w-conduct")?"Agreed – "+new Date().toLocaleDateString("en-US"):"",signedBy:v("w-sign"),signedDate:v("w-date")},
       registrations:entries().map(x=>({program:x.prog.id,programName:x.prog.name,division:x.d.name+(playsUp(x.d,x.p)?" (playing up)":""),divisionId:x.d.id,
         playerFirst:x.p.first.trim(),playerLast:x.p.last.trim(),dob:x.p.dob,gender:x.p.gender,grade:gradeLabel(x.p.grade),
-        ageOnCutoff:ageOn(x.p.dob),shirt:x.p.shirt,medical:x.p.medNone?"None":(x.p.med||"").trim(),jerseyChoices:["j1","j2","j3"].map((k,n)=>x.p[k]?["1st","2nd","3rd"][n]+": "+x.p[k]:"").filter(Boolean).join(", "),request:x.p.req.trim(),fee:x.prog.fee}))
+        ageOnCutoff:ageOn(x.p.dob),shirt:x.p.shirt,medical:x.p.medNone?"None":(x.p.med||"").trim(),jerseyChoices:["j1","j2","j3"].map((k,n)=>x.p[k]?["1st","2nd","3rd"][n]+": "+x.p[k]:"").filter(Boolean).join(", "),request:x.p.req.trim(),fee:feeOf(x)}))
     };
   }
 
