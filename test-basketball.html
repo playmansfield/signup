@@ -233,7 +233,7 @@ body>header::after{z-index:1}
                 <label class="check"><input type="checkbox" value="Volunteer"> Other volunteer help</label>
               </div><div class="err" id="vol-roles-err"></div></div>
               <div class="f"><label>Which age groups or grades would you like to coach? <span class="opt">(check any)</span></label><div id="vol-divs" class="vol-divs"></div></div>
-              <div class="f"><label class="check"><input type="checkbox" id="vol-consent" data-req-check> I consent to a background check by Johnny Cake Park Foundation, Inc. as a condition of coaching or volunteering. I understand I may be contacted for more information to complete it.</label><div class="err"></div></div>
+              <div class="f"><label class="check"><input type="checkbox" id="vol-consent"> I consent to a background check by Johnny Cake Park Foundation, Inc. I understand I may be contacted for more information to complete it. <span class="opt">(Required for head coaches)</span></label><div class="err"></div></div>
             </div>
           </div>
 
@@ -649,6 +649,9 @@ body>header::after{z-index:1}
       const roles=[...document.querySelectorAll("#vol-roles input:checked")].map(x=>x.value);
       $("#vol-roles-err").textContent = roles.length ? "" : "Choose at least one";
       if(!roles.length){ ok=false; first=first||$("#vol-roles input"); }
+      const needConsent = roles.includes("Head coach") && !$("#vol-consent").checked;
+      setErr($("#vol-consent"), needConsent ? "Head coaches must consent to a background check." : "");
+      if(needConsent){ ok=false; first=first||$("#vol-consent"); }
       if(!checkDob("vol-dob")){ ok=false; first=first||$("#vol-dob-m"); }
       else if(roles.includes("Head coach") && $("#vol-dob").value && $("#vol-dob").value > ADULT_MAX){
         setErr($("#vol-dob"),"Head coaches must be 18 or older."); ok=false; first=first||$("#vol-dob-m");
@@ -693,7 +696,7 @@ body>header::after{z-index:1}
         volunteerName:c("g-volunteer")?v("vol-name"):"",volunteerDob:c("g-volunteer")?v("vol-dob"):"",
         volunteerRole:c("g-volunteer")?[...document.querySelectorAll("#vol-roles input:checked")].map(x=>x.value).join(", "):"",
         volunteerDivisions:c("g-volunteer")?[...document.querySelectorAll('#vol-divs input:checked')].map(x=>x.value).join(", "):"",
-        backgroundCheckConsent:c("g-volunteer")&&c("vol-consent")?"Yes – "+new Date().toLocaleDateString("en-US"):"",emergencyName:v("e-name"),emergencyPhone:v("e-phone"),emergencyRelation:v("e-rel"),
+        backgroundCheckConsent:!c("g-volunteer")?"":c("vol-consent")?"Yes – "+new Date().toLocaleDateString("en-US"):"No",emergencyName:v("e-name"),emergencyPhone:v("e-phone"),emergencyRelation:v("e-rel"),
         doctor:v("m-doc"),insurance:v("m-ins"),medicalNotes:v("m-notes"),photoRelease:c("w-photo")?"Yes":"No",signedBy:v("w-sign"),signedDate:v("w-date")},
       registrations:entries().map(x=>({program:x.prog.id,programName:x.prog.name,division:x.d.name+(playsUp(x.d,x.p)?" (playing up)":""),divisionId:x.d.id,
         playerFirst:x.p.first.trim(),playerLast:x.p.last.trim(),dob:x.p.dob,gender:x.p.gender,grade:gradeLabel(x.p.grade),

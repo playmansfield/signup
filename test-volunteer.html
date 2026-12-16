@@ -166,7 +166,7 @@ label.check input{margin-top:3px}
       </div>
       <div class="f"><label for="kids">Your child or children playing <span class="opt">(optional)</span></label><input id="kids" autocomplete="off" placeholder="Name and division, if you have a child signing up"></div>
       <p class="fine">All coaches and volunteers must pass a background check before working with players.</p>
-      <div class="f"><label class="check"><input type="checkbox" id="consent"> I consent to a background check by Johnny Cake Park Foundation, Inc. as a condition of coaching or volunteering. I understand I may be contacted for more information to complete it.</label><div class="err" id="consent-err"></div></div>
+      <div class="f"><label class="check"><input type="checkbox" id="consent"> I consent to a background check by Johnny Cake Park Foundation, Inc. I understand I may be contacted for more information to complete it. <span class="opt">(Required for head coaches)</span></label><div class="err" id="consent-err"></div></div>
       <button type="submit" class="btn" id="submit">Sign up to help</button>
       <div class="err" id="submit-err"></div>
     </form>
@@ -252,14 +252,15 @@ label.check input{margin-top:3px}
     else if(roles.includes("Head coach") && $("#dob").value && $("#dob").value > ADULT_MAX){ setErr($("#dob"),"Head coaches must be 18 or older."); ok=false; first=first||$("#dob-m"); }
     $("#sports-err").textContent = picked().length ? "" : "Pick at least one sport.";
     if(!picked().length){ ok=false; first=first||$("#sports input"); }
-    $("#consent-err").textContent = $("#consent").checked ? "" : "Please check to continue";
-    if(!$("#consent").checked){ ok=false; first=first||$("#consent"); }
+    const needConsent = roles.includes("Head coach") && !$("#consent").checked;
+    $("#consent-err").textContent = needConsent ? "Head coaches must consent to a background check." : "";
+    if(needConsent){ ok=false; first=first||$("#consent"); }
     if(!ok){ first.focus(); return; }
     const v = id => $("#"+id).value.trim();
     const payload = { kind:"volunteer", test:TEST, website:$("#website").value,
       volunteer:{ sports:picked(), name:v("name"), dob:v("dob"), email:v("email"), phone:v("phone"), address:v("addr"), city:v("city"), state:v("state"), zip:v("zip"),
         players:v("kids"), divisions:pickedDivisions(), role:[...document.querySelectorAll("#roles input:checked")].map(x=>x.value).join(", "),
-        consent:"Yes – "+new Date().toLocaleDateString("en-US") } };
+        consent:$("#consent").checked?"Yes – "+new Date().toLocaleDateString("en-US"):"No" } };
     const btn=$("#submit"); btn.disabled=true; btn.textContent="Sending…"; $("#submit-err").textContent="";
     try{
       await fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
