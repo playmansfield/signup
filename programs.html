@@ -53,7 +53,7 @@
       <div class="box">
         <div class="eyebrow red">Winter</div>
         <h3>Mansfield Youth Basketball</h3>
-        <p><strong>New for 2027&ndash;2028:</strong> this will be the first season Johnny Cake Park Foundation offers youth basketball.</p>
+        <p data-until="2028-04-01"><strong>New for 2027&ndash;2028:</strong> this will be the first season Johnny Cake Park Foundation offers youth basketball.</p>
         <p>Basketball for children age 4 through 6th grade, played at the Mansfield Middle School gym.</p>
         <table class="t">
           <tr><th>Division</th><th>Who plays</th></tr>
@@ -86,5 +86,6 @@
     <p><a href="/">Home</a> &middot; <a href="/about">About</a> &middot; <a href="/programs">Programs</a> &middot; <a href="/contact">Contact</a></p>
   </div>
 </footer>
+<script>document.querySelectorAll("[data-until]").forEach(function(e){if(new Date()>=new Date(e.getAttribute("data-until")))e.remove();});</script>
 </body>
 </html>

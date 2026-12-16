@@ -34,7 +34,7 @@
   <div class="wrap prose">
     <div class="eyebrow red">Who we are</div>
     <h2>Johnny Cake Park Foundation, Inc.</h2>
-    <p>Johnny Cake Park Foundation, Inc. is a 501(c)(3) nonprofit organization based in Mansfield, Arkansas. The Foundation operates two youth sports programs: <strong>Mansfield Youth Baseball and Softball</strong> and <strong>Mansfield Youth Basketball</strong>. Together they offer organized T-ball, baseball, softball, and basketball for children in the Mansfield area. The 2027&ndash;2028 season will be the Foundation's first year offering basketball.</p>
+    <p>Johnny Cake Park Foundation, Inc. is a 501(c)(3) nonprofit organization based in Mansfield, Arkansas. The Foundation operates two youth sports programs: <strong>Mansfield Youth Baseball and Softball</strong> and <strong>Mansfield Youth Basketball</strong>. Together they offer organized T-ball, baseball, softball, and basketball for children in the Mansfield area. <span data-until="2028-04-01">The 2027&ndash;2028 season will be the Foundation's first year offering basketball.</span></p>
     <p>Our mission is to help young athletes build skills, teamwork, and sportsmanship in a safe, welcoming environment, and to support Johnny Cake Park as a place where the community comes together.</p>
 
     <h3>What we do</h3>
@@ -79,5 +79,6 @@
     <p><a href="/">Home</a> &middot; <a href="/about">About</a> &middot; <a href="/programs">Programs</a> &middot; <a href="/contact">Contact</a></p>
   </div>
 </footer>
+<script>document.querySelectorAll("[data-until]").forEach(function(e){if(new Date()>=new Date(e.getAttribute("data-until")))e.remove();});</script>
 </body>
 </html>

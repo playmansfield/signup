@@ -424,7 +424,7 @@ body>header::after{z-index:1}
   const CUTOFF_LABEL = CUTOFF.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
   const FALL = NOW.getMonth()>=8;   // September or later
   const SEASONS = { baseball: String(FALL ? NOW.getFullYear()+1 : NOW.getFullYear()),
-                    basketball: FALL ? `${NOW.getFullYear()}–${String(NOW.getFullYear()+1).slice(2)}` : `${NOW.getFullYear()-1}–${String(NOW.getFullYear()).slice(2)}` };
+                    basketball: (y=>`${y}–${String(y+1).slice(2)}`)(NOW.getMonth()>=10 ? NOW.getFullYear()+1 : NOW.getFullYear()) };   // after October: next season
   const HASH = location.hash.slice(1);
   const PREVIEW_LIVE = !SUBMIT_URL && /-today$/.test(HASH);   // preview only: show what parents see today
   const HSPORT = HASH.replace(/-today$/,"");
