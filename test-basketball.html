@@ -135,6 +135,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .email-hint button{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 .welcome,.resumed{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 14px;background:rgba(0,0,0,.03);font-size:15px}
 .welcome[hidden],.resumed[hidden]{display:none}
+.contact-check{margin:18px auto 6px;max-width:520px;text-align:left;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:rgba(0,0,0,.03);font-size:15px;line-height:1.45}
+.contact-check p{margin:0 0 8px}.contact-check p:last-child{margin:0}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -323,6 +325,10 @@ body>header::after{z-index:1}
             <p class="pay-note">&#128274; Secure checkout by Square: card, Apple Pay or Google Pay</p>
           </div>
           <p class="hint" id="done-hint"></p>
+          <div class="contact-check" id="contact-check">
+            <p>We sent a confirmation email to <b id="cc-email"></b>. If we need to reach you, we'll use <b id="cc-phone"></b>.</p>
+            <p><b>No email within an hour?</b> Check your spam or junk folder. If it isn't there, or the email or phone above is wrong, email <a href="mailto:athletics@playmansfield.com">athletics@playmansfield.com</a> with your confirmation number so we can fix it. If we can't reach you, we may not be able to get you game and practice information.</p>
+          </div>
           <div class="btns" style="justify-content:center">
             <button type="button" class="btn" id="see-board">See it in the board view</button>
             <button type="button" class="btn" id="restart">Start another registration</button>
@@ -765,6 +771,7 @@ body>header::after{z-index:1}
       med: fam.medicalNotes && !/^none\.?$/i.test(fam.medicalNotes)?"See notes":"", pay: pay==="card"&&!LIVE?"paid":"due"}));
     $("#form").hidden=true; $("#done").hidden=false;
     $("#conf-no").textContent=payload.confirmation;
+    $("#cc-email").textContent=fam.email||""; $("#cc-phone").textContent=fam.phone||"";
     const n=payload.registrations.length, amt=money(payload.familyTotal);
     $("#done-msg").textContent = pay==="card"
       ? `${n} player${n>1?"s":""} registered. Your total is ${amt}. Your spot is confirmed once payment goes through.`

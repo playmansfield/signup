@@ -68,6 +68,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .welcome,.resumed{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 14px;background:rgba(0,0,0,.03);font-size:15px}
 .welcome[hidden],.resumed[hidden]{display:none}
 .welcome .btn{padding:8px 14px;font-size:14px}.welcome .linkish{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;cursor:pointer}
+.contact-check{margin:18px auto 6px;max-width:520px;text-align:left;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:rgba(0,0,0,.03);font-size:15px;line-height:1.45}
+.contact-check p{margin:0 0 8px}.contact-check p:last-child{margin:0}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -172,6 +174,10 @@ label.check input{margin-top:3px}
     <div class="done" id="done" hidden>
       <h2>Thank you!</h2>
       <p id="done-msg">We got your sign-up. A board member will contact you about next steps, including the background screen.</p>
+      <div class="contact-check">
+        <p>We'll contact you at <b id="cc-email"></b> or <b id="cc-phone"></b>.</p>
+        <p>If either one is wrong, or you don't hear from us within a week, email <a href="mailto:athletics@playmansfield.com">athletics@playmansfield.com</a> so we can reach you.</p>
+      </div>
       <button type="button" class="btn" id="again">Sign up another person</button>
     </div>
   </div>
@@ -314,6 +320,7 @@ label.check input{margin-top:3px}
     const btn=$("#submit"); btn.disabled=true; btn.textContent="Sending…"; $("#submit-err").textContent="";
     try{
       await fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+      $("#cc-email").textContent=$("#email").value.trim(); $("#cc-phone").textContent=$("#phone").value.trim();
       $("#form").hidden=true; $("#done").hidden=false; window.scrollTo({top:0});
     }catch(err){
       $("#submit-err").textContent="We couldn't send your sign-up. Check your internet connection and try again.";
