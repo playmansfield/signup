@@ -379,7 +379,7 @@ body>header::after{z-index:1}
   // (To preview the other one here, add #basketball or #baseball to the end of the address.)
   const FORM_SPORT = "basketball";
   // Age cutoff and season roll over by themselves each year:
-  // age-based divisions use the most recent August 31; the season year follows today's date.
+  // baseball uses April 30 of the season year, basketball the most recent August 31; the season year follows today's date.
   const SIBLING_DISCOUNTS = { baseball: 10, basketball: 0 };   // $ off each additional child in the same family, per sport
   // Reminder sign-up page, linked from the "closed" message.
   const REMINDER_URL = "https://reminders.playmansfield.com";
@@ -454,7 +454,11 @@ body>header::after{z-index:1}
   const divById = id => DIVISIONS.find(d=>d.id===id);
   const gradeLabel = g => (GRADES.find(x=>x[0]===String(g))||[,""])[1];
   const NOW = new Date();
-  const CUTOFF = (()=>{ const y = (NOW.getMonth()>7 || (NOW.getMonth()===7 && NOW.getDate()>=31)) ? NOW.getFullYear() : NOW.getFullYear()-1; return new Date(y,7,31,12); })();
+  // Baseball & softball: age on April 30 of the season year (sign-ups Sept–Dec count toward next spring).
+  // Basketball's coed 4–5 group: age on the most recent August 31.
+  const CUTOFF = SPORT==="baseball"
+    ? (()=>{ const y = NOW.getMonth()>=8 ? NOW.getFullYear()+1 : NOW.getFullYear(); return new Date(y,3,30,12); })()
+    : (()=>{ const y = (NOW.getMonth()>7 || (NOW.getMonth()===7 && NOW.getDate()>=31)) ? NOW.getFullYear() : NOW.getFullYear()-1; return new Date(y,7,31,12); })();
   const CUTOFF_LABEL = CUTOFF.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
   const FALL = NOW.getMonth()>=8;   // September or later
   const SEASONS = { baseball: String(FALL ? NOW.getFullYear()+1 : NOW.getFullYear()),
