@@ -457,12 +457,6 @@ body>header::after{z-index:1}
   const divById = id => DIVISIONS.find(d=>d.id===id);
   const gradeLabel = g => (GRADES.find(x=>x[0]===String(g))||[,""])[1];
   const NOW = new Date();
-  // Baseball & softball: age on April 30 of the season year (sign-ups Sept–Dec count toward next spring).
-  // Basketball's coed 4–5 group: age on the most recent August 31.
-  const CUTOFF = SPORT==="baseball"
-    ? (()=>{ const y = NOW.getMonth()>=8 ? NOW.getFullYear()+1 : NOW.getFullYear(); return new Date(y,3,30,12); })()
-    : (()=>{ const y = (NOW.getMonth()>7 || (NOW.getMonth()===7 && NOW.getDate()>=31)) ? NOW.getFullYear() : NOW.getFullYear()-1; return new Date(y,7,31,12); })();
-  const CUTOFF_LABEL = CUTOFF.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
   const FALL = NOW.getMonth()>=8;   // September or later
   const SEASONS = { baseball: String(FALL ? NOW.getFullYear()+1 : NOW.getFullYear()),
                     basketball: (y=>`${y}–${String(y+1).slice(2)}`)(NOW.getMonth()>=10 ? NOW.getFullYear()+1 : NOW.getFullYear()) };   // after October: next season
@@ -470,6 +464,12 @@ body>header::after{z-index:1}
   const PREVIEW_LIVE = !SUBMIT_URL && /-today$/.test(HASH);   // preview only: show what parents see today
   const HSPORT = HASH.replace(/-today$/,"");
   const SPORT = (HSPORT==="baseball"||HSPORT==="basketball") ? HSPORT : FORM_SPORT;
+  // Baseball & softball: age on April 30 of the season year (sign-ups Sept–Dec count toward next spring).
+  // Basketball's coed 4–5 group: age on the most recent August 31.
+  const CUTOFF = SPORT==="baseball"
+    ? (()=>{ const y = NOW.getMonth()>=8 ? NOW.getFullYear()+1 : NOW.getFullYear(); return new Date(y,3,30,12); })()
+    : (()=>{ const y = (NOW.getMonth()>7 || (NOW.getMonth()===7 && NOW.getDate()>=31)) ? NOW.getFullYear() : NOW.getFullYear()-1; return new Date(y,7,31,12); })();
+  const CUTOFF_LABEL = CUTOFF.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
   window.addEventListener("hashchange", ()=>location.reload());
   PROGRAMS.forEach(p=>p.open = p.id===SPORT);
   const ACTIVE = PROGRAMS.find(p=>p.id===SPORT);
