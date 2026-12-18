@@ -299,6 +299,7 @@ body>header::after{z-index:1}
               <label><input type="radio" name="pay" value="card" checked><span><b>Pay online now</b><span class="hint">After you register, you'll pay through Square's secure checkout: card, Apple Pay or Google Pay. The Foundation never sees card numbers.</span></span></label>
               <label><input type="radio" name="pay" value="inperson"><span><b>Pay cash or check in person</b><span class="hint">Pay at one of the in-person sign-up events. Your spot is held until the posted deadline.</span></span></label>
             </div>
+            <p class="hint" style="margin-top:10px"><b>Refunds:</b> Refunds are available through the last day of sign-ups. After sign-ups close, fees can't be refunded. To ask for a refund, email <a href="mailto:athletics@playmansfield.com">athletics@playmansfield.com</a>.</p>
             <div class="f" style="margin-top:14px"><label class="check"><input type="checkbox" id="remember" checked> Remember my contact info on this device for next time</label><div class="hint">Uncheck on a shared or public device. Children's and medical info are never saved.</div></div>
             <div class="err" id="submit-err"></div>
           </div>
@@ -739,7 +740,20 @@ body>header::after{z-index:1}
   const IS_TEST=/\/test-/.test(location.pathname);
   function dupErrEl(){ const sec=document.querySelector(`.step[data-step="${step}"]`); let el=sec.querySelector(".dup-err");
     if(!el){ el=document.createElement("div"); el.className="err dup-err"; el.setAttribute("role","alert"); el.style.marginTop="12px"; el.style.fontSize="15px"; sec.appendChild(el); } return el; }
-  let nearAcked="";
+  let nearAcked="", pendingConf="";
+  // After sending, ask the script whether the sign-up reached the Sheet (true / false / null = couldn't tell)
+  async function confirmSaved(conf){
+    let answered=false;
+    for(const wait of [1500,2500,3500,5000,6000,8000]){
+      await new Promise(r=>setTimeout(r,wait));
+      try{
+        const res=await fetch(SUBMIT_URL+"?action=saved&conf="+encodeURIComponent(conf)+(IS_TEST?"&test=1":""),{credentials:"omit"}).then(r=>r.json());
+        if(res && res.saved===true) return true;
+        if(res && res.saved===false) answered=true;
+      }catch(err){}
+    }
+    return answered ? false : null;
+  }
   async function dupCheck(){
     const regs=buildPayload("JCP-CHECK","inperson").registrations, msgs=[], seen={};
     regs.forEach(r=>{ const k=[r.playerFirst,r.playerLast,r.dob,r.program].join("|").toLowerCase().replace(/\s+/g," ");
@@ -748,7 +762,7 @@ body>header::after{z-index:1}
       try{
         const list=regs.map(r=>({f:r.playerFirst,l:r.playerLast,d:r.dob,p:r.program,n:r.programName}));
         const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),10000);
-        const res=await fetch(SUBMIT_URL+"?action=dupcheck"+(IS_TEST?"&test=1":"")+"&p="+encodeURIComponent(JSON.stringify(list)),{credentials:"omit",signal:ctl.signal}).then(r=>r.json());
+        const res=await fetch(SUBMIT_URL+"?action=dupcheck"+(IS_TEST?"&test=1":"")+(pendingConf?"&except="+pendingConf:"")+"&p="+encodeURIComponent(JSON.stringify(list)),{credentials:"omit",signal:ctl.signal}).then(r=>r.json());
         clearTimeout(timer);
         (res.dupes||[]).forEach(i=>{ const r=list[i]; if(r) msgs.push(`${r.f} ${r.l} is already registered for ${r.n} this season.`); });
         if(msgs.length) msgs.push("There's no need to sign up again. To change or ask about a registration, email athletics@playmansfield.com.");
@@ -772,14 +786,22 @@ body>header::after{z-index:1}
     if(step===1 || step===4){ const b=$("#next"); if(b.disabled) return; b.disabled=true; const ok=await dupCheck().catch(()=>true); b.disabled=false; if(!ok) return; }
     if(step<4){ step++; renderSteps(); window.scrollTo({top:0}); return; }
     const pay=document.querySelector('input[name="pay"]:checked').value;
-    const conf="JCP-"+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("");
+    const conf=pendingConf||(pendingConf="JCP-"+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join(""));   // a retry keeps the same number, so it can never register twice
     const payload=buildPayload(conf,pay);
     if(LIVE){
       const btn=$("#next"); btn.disabled=true; btn.textContent="Sending…"; $("#submit-err").textContent="";
       try{
         // text/plain avoids a CORS preflight, which Apps Script can't answer
         if(GAS) await new Promise((res,rej)=>GAS.withSuccessHandler(res).withFailureHandler(rej).submitRegistration(JSON.stringify(payload)));
-        else await fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+        else {
+          await fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+          btn.textContent="Saving…";
+          if(await confirmSaved(conf)===false){
+            btn.disabled=false; btn.textContent="Register now";
+            $("#submit-err").textContent="We couldn't confirm your registration was saved. Please press Register now again. You won't be registered or charged twice.";
+            return;
+          }
+        }
       }catch(err){
         btn.disabled=false; btn.textContent="Register now";
         $("#submit-err").textContent="We couldn't send your registration. Check your internet connection and press Register now again.";
@@ -794,7 +816,7 @@ body>header::after{z-index:1}
   // ---- Done ----
   const submitted=[];
   function finish(payload,pay){
-    draftReady=false; delJ(SS,DRAFT_KEY); rememberFamily();
+    draftReady=false; delJ(SS,DRAFT_KEY); rememberFamily(); pendingConf="";
     const fam=payload.family;
     payload.registrations.forEach(r=>submitted.push({prog:r.program,player:`${r.playerFirst} ${r.playerLast}`,div:r.divisionId,
       ageGrade: divById(r.divisionId).rule==="age"?`Age ${r.ageOnCutoff}`:`${r.grade} grade`, shirt:r.shirt,
