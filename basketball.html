@@ -417,13 +417,13 @@ body>header::after{z-index:1}
     {id:"4U-TB",  prog:"baseball", name:"4U Bambino",   rule:"age",   min:3,  max:4, fee:20, noSiblingDiscount:true},
     {id:"6U-TB",  prog:"baseball", name:"6U Tee Ball",  rule:"age",   min:5,  max:6},
     {id:"8U-BB",  prog:"baseball", name:"8U Baseball",  rule:"age",   min:7,  max:8, gender:"Boy"},
-    {id:"8U-SB",  prog:"baseball", name:"8U Softball",  rule:"age",   min:7,  max:8, gender:"Girl"},
+    {id:"8U-SB", cutoff:"softball",  prog:"baseball", name:"8U Softball",  rule:"age",   min:7,  max:8, gender:"Girl"},
     {id:"10U-BB", prog:"baseball", name:"10U Baseball", rule:"age",   min:9,  max:10, gender:"Boy"},
-    {id:"10U-SB", prog:"baseball", name:"10U Softball", rule:"age",   min:9,  max:10, gender:"Girl"},
+    {id:"10U-SB", cutoff:"softball", prog:"baseball", name:"10U Softball", rule:"age",   min:9,  max:10, gender:"Girl"},
     {id:"12U-BB", prog:"baseball", name:"12U Baseball", rule:"age",   min:11, max:12, gender:"Boy"},
-    {id:"12U-SB", prog:"baseball", name:"12U Softball", rule:"age",   min:11, max:12, gender:"Girl"},
+    {id:"12U-SB", cutoff:"softball", prog:"baseball", name:"12U Softball", rule:"age",   min:11, max:12, gender:"Girl"},
     {id:"14U-BB", prog:"baseball", name:"14U Baseball", rule:"age",   min:13, max:14, gender:"Boy"},
-    {id:"14U-SB", prog:"baseball", name:"14U Softball", rule:"age",   min:13, max:14, gender:"Girl"},
+    {id:"14U-SB", cutoff:"softball", prog:"baseball", name:"14U Softball", rule:"age",   min:13, max:14, gender:"Girl"},
     {id:"BK-45",  prog:"basketball", name:"Coed Ages 4–5",       rule:"age",   min:4, max:5},
     {id:"BK-B12", prog:"basketball", name:"Boys 1st–2nd Grade",  rule:"grade", min:1, max:2, gender:"Boy"},
     {id:"BK-G12", prog:"basketball", name:"Girls 1st–2nd Grade", rule:"grade", min:1, max:2, gender:"Girl"},
@@ -461,12 +461,18 @@ body>header::after{z-index:1}
   const PREVIEW_LIVE = !SUBMIT_URL && /-today$/.test(HASH);   // preview only: show what parents see today
   const HSPORT = HASH.replace(/-today$/,"");
   const SPORT = (HSPORT==="baseball"||HSPORT==="basketball") ? HSPORT : FORM_SPORT;
-  // Baseball & softball: age on April 30 of the season year (sign-ups Sept–Dec count toward next spring).
-  // Basketball's coed 4–5 group: age on the most recent August 31.
+  // Age cutoffs (they roll forward by themselves; sign-ups Sept–Dec count toward next spring):
+  //   baseball, 4U Bambino, 6U Tee Ball: age on April 30 of the season year
+  //   softball divisions (cutoff:"softball"): age on August 31 of the year before the season
+  //   basketball's coed 4–5 group: age on the most recent August 31
+  const BB_YEAR = NOW.getMonth()>=8 ? NOW.getFullYear()+1 : NOW.getFullYear();
+  const SB_CUTOFF = new Date(BB_YEAR-1,7,31,12);
   const CUTOFF = SPORT==="baseball"
-    ? (()=>{ const y = NOW.getMonth()>=8 ? NOW.getFullYear()+1 : NOW.getFullYear(); return new Date(y,3,30,12); })()
+    ? new Date(BB_YEAR,3,30,12)
     : (()=>{ const y = (NOW.getMonth()>7 || (NOW.getMonth()===7 && NOW.getDate()>=31)) ? NOW.getFullYear() : NOW.getFullYear()-1; return new Date(y,7,31,12); })();
-  const CUTOFF_LABEL = CUTOFF.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+  const cutLabel = d => d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+  const CUTOFF_LABEL = cutLabel(CUTOFF), SB_CUTOFF_LABEL = cutLabel(SB_CUTOFF);
+  const cutoffFor = d => (d && d.cutoff==="softball") ? SB_CUTOFF : CUTOFF;
   window.addEventListener("hashchange", ()=>location.reload());
   PROGRAMS.forEach(p=>p.open = p.id===SPORT);
   const ACTIVE = PROGRAMS.find(p=>p.id===SPORT);
@@ -474,7 +480,7 @@ body>header::after{z-index:1}
   const feeOf = x => (x.d && x.d.fee != null) ? x.d.fee : x.prog.fee;   // a division can have its own fee (4U Bambino)
   const TEXT = {
     baseball:{title:`${SEASONS.baseball} Baseball & Softball Registration`, sub:"Bambino, Tee Ball, Baseball and Softball. One form for every child in the family.",
-      lede:`Add each child, then choose their division. Divisions go by age on <b>${CUTOFF_LABEL}</b>.`, sports:"baseball, softball and T-ball"},
+      lede:`Add each child, then choose their division. Baseball, Bambino and Tee Ball go by age on <b>${CUTOFF_LABEL}</b>; softball goes by age on <b>${SB_CUTOFF_LABEL}</b>.`, sports:"baseball, softball and T-ball"},
     basketball:{title:`${SEASONS.basketball} Basketball Registration`, sub:"Coed ages 4–5, then boys and girls through 6th grade. One form for every child in the family.",
       lede:`Add each child, then choose their division. The coed 4–5 group goes by age on <b>${CUTOFF_LABEL}</b>. Other divisions go by school grade this school year.`, sports:"basketball"}
   }[SPORT];
@@ -484,16 +490,16 @@ body>header::after{z-index:1}
   $("#fee-hint").textContent = `$${ACTIVE.fee} per child` + DIVISIONS.filter(d=>d.prog===SPORT && d.fee!=null).map(d=>` ($${d.fee} for ${d.name})`).join("") + "." + (SIBLING_DISCOUNT ? ` $${SIBLING_DISCOUNT} off each additional child` + (DIVISIONS.some(d=>d.prog===SPORT&&d.noSiblingDiscount) ? ` (${DIVISIONS.filter(d=>d.prog===SPORT&&d.noSiblingDiscount).map(d=>d.name).join(", ")} not included).` : ".") : "");
   const openProgs = () => PROGRAMS.filter(p=>p.open);
 
-  function ageOn(dob){
+  function ageOn(dob, cut){
     if(!dob) return null;
-    const b=new Date(dob+"T12:00:00"), c=CUTOFF;
+    const b=new Date(dob+"T12:00:00"), c=cut||CUTOFF;
     if(isNaN(b)) return null;
     let a=c.getFullYear()-b.getFullYear();
     if(c.getMonth()<b.getMonth()||(c.getMonth()===b.getMonth()&&c.getDate()<b.getDate())) a--;
     return a;
   }
   function ownDivision(d,p){
-    if(d.rule==="age"){ const a=ageOn(p.dob); return a!==null && a>=d.min && a<=d.max && (!d.gender || d.gender===p.gender); }
+    if(d.rule==="age"){ const a=ageOn(p.dob, cutoffFor(d)); return a!==null && a>=d.min && a<=d.max && (!d.gender || d.gender===p.gender); }
     if(p.grade===""||p.grade==null) return false;
     const g=+p.grade; if(g<d.min||g>d.max) return false;
     return !d.gender || d.gender===p.gender;
@@ -536,7 +542,9 @@ body>header::after{z-index:1}
   }
   function ageNoteText(p){
     const age=ageOn(p.dob);
-    return age===null ? "Enter a birth date to see age-based divisions." : `Age ${age} on ${CUTOFF_LABEL}. Divisions marked “Playing up” are one level above your child’s own.`;
+    if(age===null) return "Enter a birth date to see age-based divisions.";
+    const sb = SPORT==="baseball" && p.gender!=="Boy" ? ` Softball: age ${ageOn(p.dob,SB_CUTOFF)} on ${SB_CUTOFF_LABEL}.` : "";
+    return `Age ${age} on ${CUTOFF_LABEL}.${sb} Divisions marked “Playing up” are one level above your child’s own.`;
   }
   function refreshPlayer(i){
     const p=players[i], d=document.getElementById(`p${i}-progs`), h=document.getElementById(`p${i}-hint`);
@@ -712,7 +720,7 @@ body>header::after{z-index:1}
     if(first) first.focus();
     return ok;
   }
-  function playerAgeGrade(p,d){ return d.rule==="age" ? `Age ${ageOn(p.dob)}` : gradeLabel(p.grade)+" grade"; }
+  function playerAgeGrade(p,d){ return d.rule==="age" ? `Age ${ageOn(p.dob,cutoffFor(d))}` : gradeLabel(p.grade)+" grade"; }
   function renderReview(){
     const f=feeBreakdown();
     $("#review").innerHTML=`<div class="tablebox"><table><thead><tr><th>Player</th><th>Sport</th><th>Division</th><th class="num">Fee</th></tr></thead><tbody>`
@@ -739,7 +747,7 @@ body>header::after{z-index:1}
         codeOfConduct:c("w-conduct")?"Agreed – "+new Date().toLocaleDateString("en-US"):"",signedBy:v("w-sign"),signedDate:v("w-date")},
       registrations:entries().map(x=>({program:x.prog.id,programName:x.prog.name,division:x.d.name+(playsUp(x.d,x.p)?" (playing up)":""),divisionId:x.d.id,
         playerFirst:x.p.first.trim(),playerLast:x.p.last.trim(),dob:x.p.dob,gender:x.p.gender,grade:gradeLabel(x.p.grade),
-        ageOnCutoff:ageOn(x.p.dob),shirt:x.p.shirt,medical:x.p.medNone?"None":(x.p.med||"").trim(),jerseyChoices:["j1","j2","j3"].map((k,n)=>x.p[k]?["1st","2nd","3rd"][n]+": "+x.p[k]:"").filter(Boolean).join(", "),request:x.p.req.trim(),fee:feeOf(x)}))
+        ageOnCutoff:ageOn(x.p.dob,cutoffFor(x.d)),ageCutoff:x.d.rule==="age"?cutLabel(cutoffFor(x.d)):"",shirt:x.p.shirt,medical:x.p.medNone?"None":(x.p.med||"").trim(),jerseyChoices:["j1","j2","j3"].map((k,n)=>x.p[k]?["1st","2nd","3rd"][n]+": "+x.p[k]:"").filter(Boolean).join(", "),request:x.p.req.trim(),fee:feeOf(x)}))
     };
   }
 
