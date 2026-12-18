@@ -231,6 +231,7 @@ body>header::after{z-index:1}
               <div class="f"><label for="g2-name">Second parent or guardian <span class="opt">(optional)</span></label><input id="g2-name" autocomplete="off" autocapitalize="words" placeholder="Name"><div class="err"></div></div>
               <div class="f"><label for="g2-phone">Their cell phone <span class="opt">(optional)</span></label><input id="g2-phone" type="tel" autocomplete="off"><div class="err"></div></div>
             </div>
+            <div class="f"><label for="g2-email">Their email <span class="opt">(optional)</span></label><input id="g2-email" type="email" autocomplete="off" inputmode="email" autocapitalize="off"><div class="hint">They'll get a copy of the confirmation email, so both of you know the kids are signed up.</div><div class="err"></div></div>
             <div class="f"><label class="check"><input type="checkbox" id="g-volunteer"> I'm interested in coaching or volunteering this season</label></div>
             <div id="vol-box" class="vol-box" hidden>
               <p class="vol-note">Head coaches must pass a background screen before working with players.</p>
@@ -673,6 +674,7 @@ body>header::after{z-index:1}
       setErr(el,msg); if(msg){ok=false; first=first||el;}
     });
     if(step===0 && $("#g2-phone").value.trim()){ const g2=$("#g2-phone"); g2.value=fmtPhone(g2.value); const bad=g2.value.replace(/\D/g,"").length!==10; setErr(g2,bad?"Enter a 10-digit phone number, like (479) 555-0123":""); if(bad){ ok=false; first=first||g2; } }
+    if(step===0 && $("#g2-email").value.trim()){ const g2e=$("#g2-email"), bad=!/^\S+@\S+\.\S+$/.test(g2e.value.trim()); setErr(g2e,bad?"Enter an email like name@example.com":""); if(bad){ ok=false; first=first||g2e; } else if(!emailCheck(g2e)){ ok=false; first=first||g2e; } }
     if(step===0 && $("#g-email").value.trim() && !emailCheck($("#g-email"))){ ok=false; first=first||$("#g-email"); }
     if(step===0 && $("#g-volunteer").checked){
       const roles=[...document.querySelectorAll("#vol-roles input:checked")].map(x=>x.value);
@@ -721,7 +723,7 @@ body>header::after{z-index:1}
       confirmation:conf, submittedAt:new Date().toISOString(), payMethod:pay==="card"?"Square (online)":"Cash or check (in person)",
       season:SEASONS[SPORT], ageCutoff:CUTOFF_LABEL, familyTotal:f.total, siblingDiscount:f.disc, multiSportDiscount:f.multi, website:v("website"),
       family:{parentFirst:v("g-first"),parentLast:v("g-last"),email:v("g-email"),phone:v("g-phone"),zip:v("g-zip"),
-        secondParent:[v("g2-name"),v("g2-phone")].filter(Boolean).join(", "),volunteer:c("g-volunteer")?"Yes":"",
+        secondParent:[v("g2-name"),v("g2-phone"),v("g2-email")].filter(Boolean).join(", "),secondParentEmail:v("g2-email"),volunteer:c("g-volunteer")?"Yes":"",
         volunteerName:c("g-volunteer")?v("vol-name"):"",volunteerDob:c("g-volunteer")?v("vol-dob"):"",
         volunteerRole:c("g-volunteer")?[...document.querySelectorAll("#vol-roles input:checked")].map(x=>x.value).join(", "):"",
         volunteerDivisions:c("g-volunteer")?[...document.querySelectorAll('#vol-divs input:checked')].map(x=>x.value).join(", "):"",
@@ -737,6 +739,7 @@ body>header::after{z-index:1}
   const IS_TEST=/\/test-/.test(location.pathname);
   function dupErrEl(){ const sec=document.querySelector(`.step[data-step="${step}"]`); let el=sec.querySelector(".dup-err");
     if(!el){ el=document.createElement("div"); el.className="err dup-err"; el.setAttribute("role","alert"); el.style.marginTop="12px"; el.style.fontSize="15px"; sec.appendChild(el); } return el; }
+  let nearAcked="";
   async function dupCheck(){
     const regs=buildPayload("JCP-CHECK","inperson").registrations, msgs=[], seen={};
     regs.forEach(r=>{ const k=[r.playerFirst,r.playerLast,r.dob,r.program].join("|").toLowerCase().replace(/\s+/g," ");
@@ -749,6 +752,14 @@ body>header::after{z-index:1}
         clearTimeout(timer);
         (res.dupes||[]).forEach(i=>{ const r=list[i]; if(r) msgs.push(`${r.f} ${r.l} is already registered for ${r.n} this season.`); });
         if(msgs.length) msgs.push("There's no need to sign up again. To change or ask about a registration, email athletics@playmansfield.com.");
+        else {
+          const near=(res.similar||[]).map(i=>list[i]).filter(Boolean), nkey=JSON.stringify(near);
+          if(near.length && nearAcked!==nkey){
+            nearAcked=nkey;
+            near.forEach(r=>msgs.push(`A child with a very similar name or the same birthday as ${r.f} ${r.l} is already registered for ${r.n} this season.`));
+            msgs.push("If another parent or guardian may have already signed them up, please email athletics@playmansfield.com instead of registering again. If this is a different child, press Continue again.");
+          }
+        }
       }catch(err){ /* couldn't check right now: let them continue; the board is alerted to any duplicate that gets through */ }
     }
     const el=dupErrEl(); el.innerHTML=msgs.map(esc).join("<br>");
@@ -954,7 +965,7 @@ body>header::after{z-index:1}
   const putJ=(s,k,v)=>{ try{ if(s) s.setItem(k,JSON.stringify(v)); }catch(e){} };
   const delJ=(s,k)=>{ try{ if(s) s.removeItem(k); }catch(e){} };
   const FAMILY_KEY="jcp-family";
-  const FAMILY_FIELDS=["g-first","g-last","g-email","g-phone","g-zip","g2-name","g2-phone","e-name","e-phone","e-rel"];
+  const FAMILY_FIELDS=["g-first","g-last","g-email","g-phone","g-zip","g2-name","g2-phone","g2-email","e-name","e-phone","e-rel"];
   function rememberFamily(){
     if(!$("#remember").checked){ delJ(LS,FAMILY_KEY); return; }
     const f={}; FAMILY_FIELDS.forEach(id=>f[id]=$("#"+id).value.trim()); putJ(LS,FAMILY_KEY,{saved:Date.now(),f});
