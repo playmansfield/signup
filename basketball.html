@@ -137,6 +137,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .welcome[hidden],.resumed[hidden]{display:none}
 .contact-check{margin:18px auto 6px;max-width:520px;text-align:left;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:rgba(0,0,0,.03);font-size:15px;line-height:1.45}
 .contact-check p{margin:0 0 8px}.contact-check p:last-child{margin:0}
+.save-status{font-size:14px;color:var(--muted,#5a6578);margin:4px 0 10px;text-align:center}.save-status.ok{color:#1d7a3a;font-weight:600}.save-status.bad{color:var(--bad,#b42318);font-weight:600}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -315,6 +316,8 @@ body>header::after{z-index:1}
           <p class="lede">Confirmation number</p>
           <div class="conf" id="conf-no"></div>
           <p id="done-msg"></p>
+          <p class="save-status" id="save-status" role="status"></p>
+          <p style="text-align:center;margin:0 0 10px"><button type="button" class="btn primary" id="save-retry" hidden>Try again</button></p>
           <div class="pay-box" id="pay-box" hidden>
             <div class="pay-step">One more step</div>
             <h3 class="pay-title">Pay now to hold your spot</h3>
@@ -788,45 +791,46 @@ body>header::after{z-index:1}
     const pay=document.querySelector('input[name="pay"]:checked').value;
     const conf=pendingConf||(pendingConf="JCP-"+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join(""));   // a retry keeps the same number, so it can never register twice
     const payload=buildPayload(conf,pay);
-    if(LIVE){
-      const btn=$("#next"); btn.disabled=true; btn.textContent="Sending…"; $("#submit-err").textContent="";
-      try{
-        // text/plain avoids a CORS preflight, which Apps Script can't answer
-        if(GAS) await new Promise((res,rej)=>GAS.withSuccessHandler(res).withFailureHandler(rej).submitRegistration(JSON.stringify(payload)));
-        else {
-          const body=JSON.stringify(payload), hdr={"Content-Type":"text/plain;charset=utf-8"};
-          // Read the script's answer directly: "ok" means the sign-up is in the Sheet.
-          let reply=null;
-          try{ reply=String(await fetch(SUBMIT_URL,{method:"POST",credentials:"omit",headers:hdr,body}).then(r=>r.text())).trim(); }catch(err){ reply=null; }
-          if(reply!=="ok" && reply!==null){        // the script answered but didn't save it
-            pendingConf=""; throw new Error(reply);
-          }
-          // No readable answer (rare): send again the old way (same number, so never twice), then ask whether it saved.
-          if(reply===null){
-            await fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",credentials:"omit",headers:hdr,body});
-            btn.textContent="Saving…";
-          }
-          if(reply===null && await confirmSaved(conf)===false){
-            btn.disabled=false; btn.textContent="Register now";
-            $("#submit-err").textContent="We couldn't confirm your registration was saved. Please press Register now again. You won't be registered or charged twice.";
-            return;
-          }
-        }
-      }catch(err){
-        btn.disabled=false; btn.textContent="Register now";
-        $("#submit-err").textContent="We couldn't send your registration. Check your internet connection and press Register now again.";
-        return;
-      }
-      btn.disabled=false;
-    }
-    finish(payload,pay);
+    // The confirmation page shows right away; the save finishes in the background and the page reports it.
+    finish(payload,pay, LIVE ? sendRegistration(payload) : Promise.resolve(true));
   });
+  // Sends a sign-up and resolves true once it is in the Sheet, false if it didn't save. Never throws.
+  async function sendRegistration(payload){
+    const conf=payload.confirmation;
+    try{
+      if(GAS){ await new Promise((res,rej)=>GAS.withSuccessHandler(res).withFailureHandler(rej).submitRegistration(JSON.stringify(payload))); return true; }
+      // text/plain avoids a CORS preflight, which Apps Script can't answer. keepalive lets it finish even if the page is closed.
+      const body=JSON.stringify(payload), hdr={"Content-Type":"text/plain;charset=utf-8"};
+      let reply=null;
+      try{ reply=String(await fetch(SUBMIT_URL,{method:"POST",credentials:"omit",headers:hdr,body,keepalive:body.length<60000}).then(r=>r.text())).trim(); }catch(err){ reply=null; }
+      if(reply==="ok") return true;
+      if(reply!==null) return false;                 // the script answered but didn't save it
+      // No readable answer (rare): send again the old way (same number, so never twice), then ask whether it saved.
+      try{ await fetch(SUBMIT_URL,{method:"POST",mode:"no-cors",credentials:"omit",headers:hdr,body}); }catch(err){ return false; }
+      return (await confirmSaved(conf))!==false;
+    }catch(err){ return false; }
+  }
   $("#back").addEventListener("click",()=>{ if(step>0){ step--; renderSteps(); } });
 
   // ---- Done ----
   const submitted=[];
-  function finish(payload,pay){
-    draftReady=false; delJ(SS,DRAFT_KEY); rememberFamily(); pendingConf="";
+  function finish(payload,pay,saving){
+    draftReady=false;                                   // keep the saved draft until the save is confirmed
+    const st=$("#save-status"), retry=$("#save-retry");
+    const watch=p=>{
+      st.className="save-status"; st.textContent="Saving your registration…"; retry.hidden=true;
+      p.then(ok=>{
+        if(ok){
+          st.className="save-status ok"; st.textContent="\u2713 Saved"; delJ(SS,DRAFT_KEY); rememberFamily(); pendingConf="";
+          if(pay==="card" && LIVE) openCheckout(payload.confirmation, money(payload.familyTotal));
+        }else{
+          st.className="save-status bad"; st.textContent="We couldn't save your registration yet. Check your internet connection and press Try again. You won't be registered or charged twice.";
+          retry.hidden=false; $("#pay-wait").hidden=true;
+        }
+      });
+    };
+    retry.onclick=()=>watch(sendRegistration(payload));
+    watch(saving);
     const fam=payload.family;
     payload.registrations.forEach(r=>submitted.push({prog:r.program,player:`${r.playerFirst} ${r.playerLast}`,div:r.divisionId,
       ageGrade: divById(r.divisionId).rule==="age"?`Age ${r.ageOnCutoff}`:`${r.grade} grade`, shirt:r.shirt,
@@ -841,7 +845,7 @@ body>header::after{z-index:1}
       : `${n} player${n>1?"s":""} registered. Bring ${amt} in cash or check to an in-person sign-up.`;
     $("#pay-link").hidden=true; $("#pay-retry").hidden=true; $("#pay-wait").hidden=true;
     $("#pay-box").hidden = !(pay==="card" && LIVE);
-    if(pay==="card" && LIVE){ openCheckout(payload.confirmation, amt); }
+    if(pay==="card" && LIVE){ $("#pay-wait").hidden=false; }   // checkout opens once the save is confirmed
     else if(pay==="card"){ $("#done-hint").textContent="Demo: in the live version, a \"Pay "+amt+" with Square\" button appears here and opens Square checkout for the exact amount."; }
     else { $("#done-hint").textContent = "Your registration shows as unpaid until a board member records your payment."; }
     renderBoard();
@@ -1042,7 +1046,7 @@ body>header::after{z-index:1}
     $("#resumed").hidden=false; return true;
   }
   $("#start-over").addEventListener("click",()=>{ draftReady=false; delJ(SS,DRAFT_KEY); location.reload(); });
-  $("#restart").addEventListener("click",()=>{ $("#resumed").hidden=true; $("#remember").checked=true; showWelcome(); draftReady=true; });
+  $("#restart").addEventListener("click",()=>{ pendingConf=""; $("#resumed").hidden=true; $("#remember").checked=true; showWelcome(); draftReady=true; });
   // ---- Emergency contact can be the second parent: one tap copies them ----
   function showSameAs(){ const n=$("#g2-name").value.trim(); $("#e-same-wrap").hidden=!n || $("#e-name").value.trim()===n; $("#e-same-name").textContent=n; }
   $("#e-same").addEventListener("click",()=>{ $("#e-name").value=$("#g2-name").value.trim(); $("#e-phone").value=$("#g2-phone").value.trim(); if(!$("#e-rel").value.trim()) $("#e-rel").value="Parent";
