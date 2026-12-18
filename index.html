@@ -105,6 +105,11 @@ html{scroll-behavior:smooth}
 .badges::before{pointer-events:none}
 @media (max-width:820px){.hdr-signup{display:inline-block}.hdr-r{gap:10px}.top nav a.nav-signup{display:none}}
 @media (max-width:480px){.brand{gap:6px}.brand img:nth-of-type(2){display:none}.brand span{font-size:15px;line-height:1.05;margin-left:2px}.menu-btn{white-space:nowrap;padding:6px 0}.hdr-signup{padding:7px 11px;font-size:13px}}
+.inperson{margin:18px auto 22px;max-width:520px;border:1px solid rgba(0,0,0,.12);border-radius:12px;padding:14px 18px;background:rgba(255,255,255,.6)}
+.inperson h3{margin:0 0 4px;font-size:1.15rem}
+.inperson .ip-where{margin:0 0 8px;font-size:.95rem;opacity:.85}
+.inperson ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.inperson li{font-weight:700;border:1px solid rgba(0,0,0,.15);border-radius:999px;padding:6px 12px;background:#fff}
 </style>
 </head>
 <body>
@@ -152,6 +157,15 @@ html{scroll-behavior:smooth}
     <div class="eyebrow">Get in the game</div>
     <h2 id="su-title">Sign ups open soon</h2>
     <p id="su-text">Registration opens January 1 for baseball and softball.</p>
+    <div class="inperson" id="inperson">
+      <h3>In-person sign-ups</h3>
+      <p class="ip-where">Baseball &amp; softball &middot; 5:30&ndash;7:15 pm &middot; Mansfield Middle School gym &middot; cash or check</p>
+      <ul>
+        <li data-date="2027-01-18">Monday, January 18</li>
+        <li data-date="2027-02-04">Thursday, February 4</li>
+        <li data-date="2027-02-11">Thursday, February 11</li>
+      </ul>
+    </div>
     <div class="btns">
       <a class="btn" href="https://baseball.playmansfield.com" target="_blank" rel="noopener">Baseball &amp; Softball Sign Up &#8594;</a>
       <a class="btn btn-alt" href="/volunteer">Coach / Volunteer Sign Up &#8594;</a>
@@ -202,6 +216,13 @@ document.getElementById('contact').style.backgroundImage='url("'+IMG.contact+'")
   var bbOpen=now>=new Date(y,0,1)&&now<bbClose, bkOpen=now>=new Date(y,8,1)&&now<bkClose;
   var t=document.getElementById('su-title'),p=document.getElementById('su-text');
   if(bbOpen){t.textContent='Baseball & softball sign-ups are open';p.textContent='Register online now, or bring cash or check to an in-person sign-up.';}
+})();
+// In-person sign-up dates: past ones hide themselves, and the box hides when none are left
+(function(){
+  var today=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Chicago'}));today.setHours(0,0,0,0);
+  var box=document.getElementById('inperson');if(!box)return;
+  box.querySelectorAll('li[data-date]').forEach(function(li){var p=li.getAttribute('data-date').split('-');if(new Date(+p[0],p[1]-1,+p[2])<today)li.remove();});
+  if(!box.querySelector('li'))box.remove();
 })();
 </script>
 </body>
