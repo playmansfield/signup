@@ -315,7 +315,7 @@ body>header::after{z-index:1}
         </form>
 
         <div class="done-card" id="done" hidden>
-          <h2>You're registered</h2>
+          <h2 id="done-title">You're registered</h2>
           <p class="lede">Confirmation number</p>
           <div class="conf" id="conf-no"></div>
           <p id="done-msg"></p>
@@ -819,14 +819,19 @@ body>header::after{z-index:1}
   const submitted=[];
   function finish(payload,pay,saving){
     draftReady=false;                                   // keep the saved draft until the save is confirmed
-    const st=$("#save-status"), retry=$("#save-retry");
+    const st=$("#save-status"), retry=$("#save-retry"), title=$("#done-title"), cc=$("#contact-check");
+    let doneText="";
+    // Never says "You're registered" until the Sheet has it
     const watch=p=>{
-      st.className="save-status"; st.textContent="Saving your registration…"; retry.hidden=true;
+      title.textContent="Almost done \u2013 saving your registration\u2026"; $("#done-msg").textContent=""; cc.hidden=true;
+      st.className="save-status"; st.textContent="Please keep this page open for a few seconds."; retry.hidden=true;
       p.then(ok=>{
         if(ok){
+          title.textContent="You're registered"; $("#done-msg").textContent=doneText; cc.hidden=false;
           st.className="save-status ok"; st.textContent="\u2713 Saved"; delJ(SS,DRAFT_KEY); rememberFamily(); pendingConf="";
           if(pay==="card" && LIVE) openCheckout(payload.confirmation, money(payload.familyTotal));
         }else{
+          title.textContent="Not saved yet";
           st.className="save-status bad"; st.textContent="We couldn't save your registration yet. Check your internet connection and press Try again. You won't be registered or charged twice.";
           retry.hidden=false; $("#pay-wait").hidden=true;
         }
@@ -843,7 +848,7 @@ body>header::after{z-index:1}
     $("#conf-no").textContent=payload.confirmation;
     $("#cc-email").textContent=fam.email||""; $("#cc-phone").textContent=fam.phone||"";
     const n=payload.registrations.length, amt=money(payload.familyTotal);
-    $("#done-msg").textContent = pay==="card"
+    doneText = pay==="card"
       ? `${n} player${n>1?"s":""} registered. Your total is ${amt}. Your spot is confirmed once payment goes through.`
       : `${n} player${n>1?"s":""} registered. Bring ${amt} in cash or check to an in-person sign-up.`;
     $("#pay-link").hidden=true; $("#pay-retry").hidden=true; $("#pay-wait").hidden=true;
