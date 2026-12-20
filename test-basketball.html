@@ -475,6 +475,7 @@ body>header::after{z-index:1}
     : (()=>{ const y = (NOW.getMonth()>7 || (NOW.getMonth()===7 && NOW.getDate()>=31)) ? NOW.getFullYear() : NOW.getFullYear()-1; return new Date(y,7,31,12); })();
   const cutLabel = d => d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
   const CUTOFF_LABEL = cutLabel(CUTOFF), SB_CUTOFF_LABEL = cutLabel(SB_CUTOFF);
+  const MIN_AGE = 3;   // youngest player: must be 3 by the baseball cutoff (April 30)
   const cutoffFor = d => (d && d.cutoff==="softball") ? SB_CUTOFF : CUTOFF;
   window.addEventListener("hashchange", ()=>location.reload());
   PROGRAMS.forEach(p=>p.open = p.id===SPORT);
@@ -546,6 +547,7 @@ body>header::after{z-index:1}
   function ageNoteText(p){
     const age=ageOn(p.dob);
     if(age===null) return "Enter a birth date to see age-based divisions.";
+    if(SPORT==="baseball" && age<MIN_AGE) return `Players must turn ${MIN_AGE} on or before ${CUTOFF_LABEL} to sign up this season.`;
     const sb = SPORT==="baseball" && p.gender!=="Boy" ? ` Softball: age ${ageOn(p.dob,SB_CUTOFF)} on ${SB_CUTOFF_LABEL}.` : "";
     return `Age ${age} on ${CUTOFF_LABEL}.${sb} Divisions marked “Playing up” are one level above your child’s own.`;
   }
@@ -715,7 +717,8 @@ body>header::after{z-index:1}
         const miss=[]; if(!p.first.trim())miss.push("first name"); if(!p.last.trim())miss.push("last name");
         if(p.dobBad)miss.push("a real birth date (like 04 / 15 / 2018)"); else if(!p.dob)miss.push("birth date"); if(!p.gender)miss.push("boy or girl"); if(p.grade==="")miss.push("school grade");
         if(!p.shirt)miss.push("shirt size"); if(!p.medNone && !(p.med||"").trim())miss.push("allergies or medical conditions (or check None)"); if(!openProgs().some(pr=>p.divs[pr.id]))miss.push("division");
-        const e=document.getElementById(`p${i}-err`); if(e) e.textContent=miss.length?`Still needed: ${miss.join(", ")}.`:"";
+        const young = SPORT==="baseball" && p.dob && !p.dobBad && ageOn(p.dob)!==null && ageOn(p.dob)<MIN_AGE;
+        const e=document.getElementById(`p${i}-err`); if(e) e.textContent = young ? `${p.first.trim()||"This child"} must turn ${MIN_AGE} on or before ${CUTOFF_LABEL} to play this season.` : miss.length?`Still needed: ${miss.join(", ")}.`:"";
         if(miss.length){ok=false; first=first||document.getElementById(`p${i}-first`);}
         ["m","d","y"].forEach(s=>document.getElementById(`p${i}-dob-${s}`)?.classList.toggle("invalid",!!(p.dobBad||!p.dob)));
       });
