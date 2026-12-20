@@ -414,7 +414,7 @@ body>header::after{z-index:1}
     {id:"basketball", name:"Basketball",          open:true, fee:60}
   ];
   const DIVISIONS = [
-    {id:"4U-TB",  prog:"baseball", name:"4U Bambino",   rule:"age",   min:3,  max:4, fee:20, noSiblingDiscount:true},
+    {id:"4U-TB",  prog:"baseball", name:"4U Bambino",   rule:"age",   min:3,  max:4, cutoff:"bambino", fee:20, noSiblingDiscount:true},
     {id:"6U-TB",  prog:"baseball", name:"6U Tee Ball",  rule:"age",   min:5,  max:6},
     {id:"8U-BB",  prog:"baseball", name:"8U Baseball",  rule:"age",   min:7,  max:8, gender:"Boy"},
     {id:"8U-SB", cutoff:"softball",  prog:"baseball", name:"8U Softball",  rule:"age",   min:7,  max:8, gender:"Girl"},
@@ -475,7 +475,8 @@ body>header::after{z-index:1}
   const MIN_AGE = 3;   // youngest player (4U Bambino): must turn 3 by December 31 of the year before the season
   const MIN_AGE_DATE = new Date(BB_YEAR-1,11,31,12), MIN_AGE_LABEL = cutLabel(MIN_AGE_DATE);
   const tooYoung = p => SPORT==="baseball" && !!p.dob && !p.dobBad && ageOn(p.dob,MIN_AGE_DATE)!==null && ageOn(p.dob,MIN_AGE_DATE)<MIN_AGE;
-  const cutoffFor = d => (d && d.cutoff==="softball") ? SB_CUTOFF : CUTOFF;
+  // 4U Bambino (cutoff:"bambino"): age 3 or 4 on December 31 of the year before the season
+  const cutoffFor = d => (d && d.cutoff==="softball") ? SB_CUTOFF : (d && d.cutoff==="bambino") ? MIN_AGE_DATE : CUTOFF;
   window.addEventListener("hashchange", ()=>location.reload());
   PROGRAMS.forEach(p=>p.open = p.id===SPORT);
   const ACTIVE = PROGRAMS.find(p=>p.id===SPORT);
@@ -483,7 +484,7 @@ body>header::after{z-index:1}
   const feeOf = x => (x.d && x.d.fee != null) ? x.d.fee : x.prog.fee;   // a division can have its own fee (4U Bambino)
   const TEXT = {
     baseball:{title:`${SEASONS.baseball} Baseball & Softball Registration`, sub:"Bambino, Tee Ball, Baseball and Softball. One form for every child in the family.",
-      lede:`Add each child, then choose their division. Baseball, Bambino and Tee Ball go by age on <b>${CUTOFF_LABEL}</b>; softball goes by age on <b>${SB_CUTOFF_LABEL}</b>.`, sports:"baseball, softball and T-ball"},
+      lede:`Add each child, then choose their division. Baseball and Tee Ball go by age on <b>${CUTOFF_LABEL}</b>; softball by age on <b>${SB_CUTOFF_LABEL}</b>; 4U Bambino by age 3 or 4 on <b>${MIN_AGE_LABEL}</b>.`, sports:"baseball, softball and T-ball"},
     basketball:{title:`${SEASONS.basketball} Basketball Registration`, sub:"Coed ages 4–5, then boys and girls through 6th grade. One form for every child in the family.",
       lede:`Add each child, then choose their division. The coed 4–5 group goes by age on <b>${CUTOFF_LABEL}</b>. Other divisions go by school grade this school year.`, sports:"basketball"}
   }[SPORT];
@@ -549,7 +550,8 @@ body>header::after{z-index:1}
     if(tooYoung(p)) return `Players must turn ${MIN_AGE} on or before ${MIN_AGE_LABEL} to sign up this season.`;
     const sbAge = ageOn(p.dob,SB_CUTOFF);
     const sb = SPORT==="baseball" && p.gender!=="Boy" && sbAge>=5 ? ` Softball: age ${ageOn(p.dob,SB_CUTOFF)} on ${SB_CUTOFF_LABEL}.` : "";
-    return `Age ${age} on ${CUTOFF_LABEL}.${sb} Divisions marked “Playing up” are one level above your child’s own.`;
+    const bam = SPORT==="baseball" && age===5 && ageOn(p.dob,MIN_AGE_DATE)===4 ? ` Bambino: age 4 on ${MIN_AGE_LABEL}, so 4U Bambino is still allowed.` : "";
+    return `Age ${age} on ${CUTOFF_LABEL}.${bam}${sb} Divisions marked “Playing up” are one level above your child’s own.`;
   }
   function refreshPlayer(i){
     const p=players[i], d=document.getElementById(`p${i}-progs`), h=document.getElementById(`p${i}-hint`);
