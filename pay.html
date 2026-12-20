@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay registration fee | Johnny Cake Park Foundation</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://playmansfield.com/pay">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Johnny Cake Park Foundation home">
+      <img src="/img/shield-baseball.webp" alt="Mansfield Youth Baseball and Softball shield">
+      <span>Johnny Cake Park Foundation</span>
+    </a>
+    <div class="hdr-r"><a class="hdr-signup" href="/#signup">Sign Up</a><button class="menu-btn" aria-label="Menu" onclick="document.getElementById('nav').classList.toggle('open')">Menu &#9776;</button><nav id="nav"><a class="nl" href="/">Home</a><a class="nl" href="/about">About</a><a class="nl" href="/programs">Programs</a><a class="nl on" href="/contact">Contact</a><a class="nav-signup" href="/#signup">Sign Up</a></nav></div>
+  </div>
+</header>
+<main>
+<section>
+  <div class="wrap" style="max-width:560px">
+    <div class="box" style="text-align:center">
+      <h2 style="margin-top:0">Pay your registration fee</h2>
+      <p id="pay-msg">Enter the confirmation number from your sign-up email.</p>
+      <form id="pay-form" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0">
+        <input id="pay-conf" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="JCP-XXXXXX" aria-label="Confirmation number"
+          style="font:inherit;font-size:18px;padding:10px 12px;border:1px solid #c9ced8;border-radius:8px;width:200px;text-transform:uppercase">
+        <button class="btn" type="submit" id="pay-go">Continue to payment</button>
+      </form>
+      <p><a class="btn" id="pay-open" href="#" hidden>Open secure checkout</a></p>
+      <p style="font-size:14px;color:var(--muted)">Payments are handled securely by Square (card, Apple Pay or Google Pay). Questions? Email <a href="mailto:athletics@playmansfield.com">athletics@playmansfield.com</a>.</p>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+(function(){
+  var SUBMIT_URL = "https://script.google.com/macros/s/AKfycbzqvJne-Gt9oL3awRZg3WJlkJE-VkO87d_og6js3pZ1fbHVHtCUL6D7IEqcBqVDWKEVhA/exec";
+  var msg=document.getElementById('pay-msg'), form=document.getElementById('pay-form'), input=document.getElementById('pay-conf'),
+      go=document.getElementById('pay-go'), open=document.getElementById('pay-open');
+  var MESSAGES = {
+    'already paid': 'is already paid. Thank you! Square emailed your receipt.',
+    'waived': "doesn't need a payment. You're all set.",
+    'no amount due': "doesn't need a payment. You're all set.",
+    'refunded': 'was refunded. Email athletics@playmansfield.com if you have questions.',
+    'registration not found': "wasn't found. Check the number in your confirmation email, or email athletics@playmansfield.com.",
+    'bad confirmation': "doesn't look right. It should look like JCP-ABC123."
+  };
+  function norm(s){ s=String(s||'').toUpperCase().replace(/\s+/g,''); if(/^[A-Z0-9]{5,8}$/.test(s)) s='JCP-'+s; return s.replace(/^JCP(?!-)/,'JCP-'); }
+  function show(t){ msg.textContent=t; }
+  function lookup(conf){
+    conf=norm(conf); input.value=conf;
+    if(!/^JCP-[A-Z0-9]{5,8}$/.test(conf)){ show('That confirmation number ' + MESSAGES['bad confirmation']); return; }
+    go.disabled=true; open.hidden=true; show('Opening your secure checkout for ' + conf + '…');
+    fetch(SUBMIT_URL + '?action=paylink&conf=' + encodeURIComponent(conf), {credentials:'omit'})
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        go.disabled=false;
+        if(res && res.url){ open.href=res.url; open.hidden=false; show('Taking you to Square to pay for ' + conf + '…'); location.replace(res.url); return; }
+        var e=String(res && res.error || '');
+        show('Registration ' + conf + ' ' + (MESSAGES[e] || "couldn't be opened right now. Please try again in a minute, or email athletics@playmansfield.com."));
+      })
+      .catch(function(){ go.disabled=false; show("We couldn't reach the payment system. Check your connection and try again."); });
+  }
+  form.addEventListener('submit', function(e){ e.preventDefault(); lookup(input.value); });
+  var c=new URLSearchParams(location.search).get('c');
+  if(c) lookup(c);
+})();
+</script>
+<footer>
+  <div class="wrap">
+    <p><strong>Mansfield Youth Baseball and Softball</strong> is a program of <strong>Johnny Cake Park Foundation, Inc.</strong>, a 501(c)(3) nonprofit organization. EIN 42-1822301.</p>
+    <p>Physical address: 323 S Main Ave, Mansfield, AR 72944 &middot; Mailing address: PO Box 233, Mansfield, AR 72944 &middot; <a href="mailto:athletics@playmansfield.com">athletics@playmansfield.com</a></p>
+    <p><a href="/">Home</a> &middot; <a href="/about">About</a> &middot; <a href="/programs">Programs</a> &middot; <a href="/contact">Contact</a></p>
+  </div>
+</footer>
+</body>
+</html>
