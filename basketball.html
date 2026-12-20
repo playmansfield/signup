@@ -545,7 +545,8 @@ body>header::after{z-index:1}
     const age=ageOn(p.dob);
     if(age===null) return "Enter a birth date to see age-based divisions.";
     if(SPORT==="baseball" && age<MIN_AGE) return `Players must turn ${MIN_AGE} on or before ${CUTOFF_LABEL} to sign up this season.`;
-    const sb = SPORT==="baseball" && p.gender!=="Boy" ? ` Softball: age ${ageOn(p.dob,SB_CUTOFF)} on ${SB_CUTOFF_LABEL}.` : "";
+    const sbAge = ageOn(p.dob,SB_CUTOFF);
+    const sb = SPORT==="baseball" && p.gender!=="Boy" && sbAge>=5 ? ` Softball: age ${ageOn(p.dob,SB_CUTOFF)} on ${SB_CUTOFF_LABEL}.` : "";
     return `Age ${age} on ${CUTOFF_LABEL}.${sb} Divisions marked “Playing up” are one level above your child’s own.`;
   }
   function refreshPlayer(i){
