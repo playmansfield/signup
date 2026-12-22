@@ -215,14 +215,14 @@ document.getElementById('contact').style.backgroundImage='url("'+IMG.contact+'")
   var bkClose=nthFromLast(y,9,1,2);bkClose.setHours(0,30,0,0);
   var bbOpen=now>=new Date(y,0,1)&&now<bbClose, bkOpen=now>=new Date(y,8,1)&&now<bkClose;
   var t=document.getElementById('su-title'),p=document.getElementById('su-text');
-  if(bbOpen){t.textContent='Baseball & softball sign-ups are open';p.textContent='Register online now, or bring cash or check to an in-person sign-up.';}
+  if(bbOpen){t.textContent='Baseball & softball sign-ups are open';p.textContent='Register online now, or bring cash or check to an in-person sign-up.';p.setAttribute('data-open','1');}
 })();
 // In-person sign-up dates: past ones hide themselves, and the box hides when none are left
 (function(){
   var today=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Chicago'}));today.setHours(0,0,0,0);
   var box=document.getElementById('inperson');if(!box)return;
   box.querySelectorAll('li[data-date]').forEach(function(li){var p=li.getAttribute('data-date').split('-');if(new Date(+p[0],p[1]-1,+p[2])<today)li.remove();});
-  if(!box.querySelector('li'))box.remove();
+  if(!box.querySelector('li')){box.remove();var p=document.getElementById('su-text');if(p.getAttribute('data-open'))p.textContent='Register and pay online now.';}
 })();
 </script>
 </body>

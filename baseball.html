@@ -514,7 +514,13 @@ body>header::after{z-index:1}
     const from=PLAY_UP_FROM[d.id]||[];
     return from.some(id=>ownDivision(divById(id),p)) && (!d.gender || d.gender===p.gender);
   }
-  function eligible(d,p){ return ownDivision(d,p) || playsUp(d,p); }
+  // Tee Ball goes by age on April 30 and softball by age on the August 31 before, so girls who turn 7 between those dates
+  // are too old for 6U Tee Ball and too young for 8U Softball. They may choose either one (board decision, December 2026).
+  const BETWEEN_CHOICES = ["6U-TB","8U-SB"];
+  function betweenDivisions(p){
+    return SPORT==="baseball" && p.gender==="Girl" && !!p.dob && !p.dobBad && ageOn(p.dob,CUTOFF)>=7 && ageOn(p.dob,SB_CUTOFF)<=6;
+  }
+  function eligible(d,p){ return ownDivision(d,p) || playsUp(d,p) || (BETWEEN_CHOICES.includes(d.id) && betweenDivisions(p)); }
   const blankPlayer = () => ({first:"",last:"",dob:"",gender:"",grade:"",shirt:"",req:"",j1:"",j2:"",j3:"",med:"",medNone:false,divs:{}});
 
   // ---- Example family (demo only) ----
@@ -551,6 +557,7 @@ body>header::after{z-index:1}
     const sbAge = ageOn(p.dob,SB_CUTOFF);
     const sb = SPORT==="baseball" && p.gender!=="Boy" && sbAge>=5 ? ` Softball: age ${ageOn(p.dob,SB_CUTOFF)} on ${SB_CUTOFF_LABEL}.` : "";
     const bam = SPORT==="baseball" && age===5 && ageOn(p.dob,MIN_AGE_DATE)===4 ? ` Bambino: age 4 on ${MIN_AGE_LABEL}, so 4U Bambino is still allowed.` : "";
+    if(betweenDivisions(p)) return `Age ${age} on ${CUTOFF_LABEL}.${sb} Her birthday falls between the Tee Ball and softball age dates, so you can choose 6U Tee Ball or 8U Softball.`;
     return `Age ${age} on ${CUTOFF_LABEL}.${bam}${sb} Divisions marked “Playing up” are one level above your child’s own.`;
   }
   function refreshPlayer(i){
@@ -730,6 +737,7 @@ body>header::after{z-index:1}
   }
   function playerAgeGrade(p,d){ return d.rule==="age" ? `Age ${ageOn(p.dob,cutoffFor(d))}` : gradeLabel(p.grade)+" grade"; }
   function renderReview(){
+    onlineOnly();                                      // also covers a saved draft that had cash picked
     const f=feeBreakdown();
     $("#review").innerHTML=`<div class="tablebox"><table><thead><tr><th>Player</th><th>Sport</th><th>Division</th><th class="num">Fee</th></tr></thead><tbody>`
       +entries().map(x=>`<tr><td>${esc(x.p.first)} ${esc(x.p.last)}</td><td>${x.prog.name}</td><td>${x.d.name}</td><td class="num">${money(feeOf(x))}</td></tr>`).join("")
@@ -767,6 +775,14 @@ body>header::after{z-index:1}
     const ds=e.dates.map(d=>new Date(d+"T12:00:00")).filter(d=>d>=today).map(d=>d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}));
     return ds.length ? `${ds.join("; ")}, ${e.time} at ${e.place}` : "";
   }
+  // Cash and checks are only taken at in-person sign-ups. Once this season's last one has passed, online is the only choice.
+  const CASH_OVER = !!IN_PERSON[SPORT] && IN_PERSON[SPORT].dates.some(d=>+d.slice(0,4)===BB_YEAR) && !inPersonText();
+  function onlineOnly(){
+    if(!CASH_OVER) return;
+    document.querySelector('input[name="pay"][value="card"]').checked=true;
+    document.querySelector('input[name="pay"][value="inperson"]').closest("label").hidden=true;
+  }
+  onlineOnly();
   { const ip=inPersonText(); if(ip) $("#inperson-hint").textContent=`Pay at an in-person sign-up: ${ip}. Your spot is held until the posted deadline.`; }
   // ---- Duplicate check: the same child can't be signed up twice for a sport in the same season ----
   const IS_TEST=/\/test-/.test(location.pathname);
@@ -894,7 +910,7 @@ body>header::after{z-index:1}
       $("#done-hint").textContent="Square will email your receipt. Your registration is marked paid within about 15 minutes.";
     }catch(err){
       $("#pay-retry").hidden=false;
-      $("#done-hint").textContent="Your registration is saved, but checkout didn't open. Press Try checkout again. If it still doesn't work, you can pay in person.";
+      $("#done-hint").textContent="Your registration is saved, but checkout didn't open. Press Try checkout again. If it still doesn't work, go to playmansfield.com/pay and enter your confirmation number.";
     }finally{ $("#pay-wait").hidden=true; }
   }
   $("#pay-retry").addEventListener("click",()=>openCheckout(lastConf,lastAmt));
