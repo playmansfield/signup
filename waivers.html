@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waivers and Code of Conduct | Johnny Cake Park Foundation</title>
+<meta name="description" content="The release of liability, medical treatment authorization and code of conduct parents agree to when they sign a child up for Mansfield Youth Baseball and Softball.">
+<link rel="canonical" href="https://playmansfield.com/waivers">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+.agree{background:var(--cream);border:1px solid var(--line);border-left:4px solid var(--maroon);border-radius:10px;padding:18px 22px;margin:0 0 20px}
+.agree h2{font-size:28px;margin:0 0 8px}.agree p{margin:0}
+.print-only{display:none}
+button.btn{border:0;font-family:inherit;cursor:pointer}
+@media print{
+  .top,.page-hero,footer,.no-print{display:none!important}
+  .print-only{display:block}
+  @page{margin:.6in}
+  body{font-size:11pt;line-height:1.35}section{padding:0!important}.wrap{max-width:none;padding:0}
+  .agree{background:none;border:1px solid #999;padding:8pt 12pt;margin:0 0 9pt;break-inside:avoid}
+  .agree h2{font-size:15pt}h2,h3{break-after:avoid}#code h2{font-size:15pt!important}#code h3{font-size:12.5pt!important;margin:8pt 0 3pt!important}
+  #code p,#code li{font-size:10.5pt!important;margin:2pt 0!important}#code ul{margin:3pt 0!important}li{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Johnny Cake Park Foundation home">
+      <img src="/img/shield-baseball.webp" alt="Mansfield Youth Baseball and Softball shield">
+      <span>Johnny Cake Park Foundation</span>
+    </a>
+    <div class="hdr-r"><a class="hdr-signup" href="/#signup">Sign Up</a><button class="menu-btn" aria-label="Menu" onclick="document.getElementById('nav').classList.toggle('open')">Menu &#9776;</button><nav id="nav"><a class="nl" href="/">Home</a><a class="nl" href="/about">About</a><a class="nl" href="/programs">Programs</a><a class="nl" href="/contact">Contact</a><a class="nav-signup" href="/#signup">Sign Up</a></nav></div>
+  </div>
+</header>
+<main>
+<section class="page-hero" style="padding:0;background-image:url('/img/mission.webp')">
+  <div class="wrap">
+    <div class="eyebrow line">For parents and guardians</div>
+    <h1>Waivers and Code of Conduct</h1>
+    <p>Please read all three before you sign your child up, online or on paper.</p>
+  </div>
+</section>
+<section>
+  <div class="wrap prose">
+    <div class="print-only"><h1 style="font-size:20pt">Waivers and Code of Conduct</h1><p>Mansfield Youth Baseball and Softball, a program of Johnny Cake Park Foundation, Inc. &middot; playmansfield.com/waivers</p></div>
+    <p>A parent or guardian agrees to these when signing up a child for Mansfield Youth Baseball and Softball. They are the same whether you sign up online or on a paper form.</p>
+    <p style="font-size:14.5px;color:var(--muted)">Last updated December 22, 2026</p>
+    <p class="no-print"><button type="button" class="btn" onclick="window.print()">Print this page</button></p>
+    <!-- Keep this wording the same as the Waivers step in baseball.html, and change the date above when it changes. -->
+    <div class="agree" id="release"><h2>1. Release of liability</h2><p>I understand that youth baseball, softball and T-ball involve risk of injury. On behalf of my child(ren), I release Johnny Cake Park Foundation, Inc. and its volunteers from claims arising from participation, to the extent allowed by law.</p></div>
+    <div class="agree" id="medical"><h2>2. Medical treatment authorization</h2><p>If I cannot be reached, I authorize coaches and park staff to seek emergency medical care for my child.</p></div>
+    <div class="agree" id="conduct"><h2>3. Parent and spectator code of conduct</h2><p>I have read the Parent and Spectator Code of Conduct. I agree to follow it and to share it with family members and guests who come to games and practices.</p></div>
+    <!-- The full code is loaded from /code-of-conduct, so there is only one copy to keep up to date. -->
+    <div id="code"><p><a href="/code-of-conduct">Read the full Parent and Spectator Code of Conduct</a></p></div>
+  </div>
+</section>
+</main>
+<script>
+fetch('/code-of-conduct').then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){
+  var p=new DOMParser().parseFromString(t,'text/html').querySelector('main .prose');if(!p)return;
+  document.getElementById('code').innerHTML='<h2 style="font-size:32px;margin:34px 0 12px">Parent and Spectator Code of Conduct</h2>'+p.innerHTML;
+}).catch(function(){});
+</script>
+<footer>
+  <div class="wrap">
+    <p><strong>Mansfield Youth Baseball and Softball</strong> is a program of <strong>Johnny Cake Park Foundation, Inc.</strong>, a 501(c)(3) nonprofit organization. EIN 42-1822301.</p>
+    <p>Physical address: 323 S Main Ave, Mansfield, AR 72944 &middot; Mailing address: PO Box 233, Mansfield, AR 72944 &middot; <a href="mailto:athletics@playmansfield.com">athletics@playmansfield.com</a></p>
+    <p><a href="/">Home</a> &middot; <a href="/about">About</a> &middot; <a href="/programs">Programs</a> &middot; <a href="/contact">Contact</a> &middot; <a href="/waivers">Waivers &amp; Code of Conduct</a></p>
+  </div>
+</footer>
+</body>
+</html>
