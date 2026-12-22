@@ -301,7 +301,7 @@ body>header::after{z-index:1}
             <div id="review"></div>
             <div class="pay" role="radiogroup" aria-label="Payment method">
               <label><input type="radio" name="pay" value="card" checked><span><b>Pay online now</b><span class="hint">After you register, you'll pay through Square's secure checkout: card, Apple Pay or Google Pay. The Foundation never sees card numbers.</span></span></label>
-              <label><input type="radio" name="pay" value="inperson"><span><b>Pay cash or check in person</b><span class="hint" id="inperson-hint">Pay at one of the in-person sign-up events. Your spot is held until the posted deadline.</span></span></label>
+              <label><input type="radio" name="pay" value="inperson"><span><b>Pay cash or check in person</b><span class="hint" id="inperson-hint">Pay at one of the in-person sign-up events. Make checks payable to Johnny Cake Park Foundation. Your spot is held until the posted deadline.</span></span></label>
             </div>
             <p class="hint" style="margin-top:10px"><b>Refunds</b> are available through the last day of sign-ups. After sign-ups close, fees can't be refunded. To ask for a refund, email <a href="mailto:athletics@playmansfield.com">athletics@playmansfield.com</a>.</p>
             <div class="f" style="margin-top:14px"><label class="check"><input type="checkbox" id="remember" checked> Remember my contact info on this device for next time</label><div class="hint">Uncheck on a shared or public device. Children's and medical info are never saved.</div></div>
@@ -786,7 +786,7 @@ body>header::after{z-index:1}
     document.querySelector('input[name="pay"][value="inperson"]').closest("label").hidden=true;
   }
   onlineOnly();
-  { const ip=inPersonText(); if(ip) $("#inperson-hint").textContent=`Pay at an in-person sign-up: ${ip}. Your spot is held until the posted deadline.`; }
+  { const ip=inPersonText(); if(ip) $("#inperson-hint").textContent=`Pay at an in-person sign-up: ${ip}. Make checks payable to Johnny Cake Park Foundation. Your spot is held until the posted deadline.`; }
   // ---- Duplicate check: the same child can't be signed up twice for a sport in the same season ----
   const IS_TEST=/\/test-/.test(location.pathname);
   function dupErrEl(){ const sec=document.querySelector(`.step[data-step="${step}"]`); let el=sec.querySelector(".dup-err");
@@ -895,7 +895,7 @@ body>header::after{z-index:1}
     const n=payload.registrations.length, amt=money(payload.familyTotal);
     doneText = pay==="card"
       ? `${n} player${n>1?"s":""} registered. Your total is ${amt}. Your spot is confirmed once payment goes through.`
-      : `${n} player${n>1?"s":""} registered. Bring ${amt} in cash or check to an in-person sign-up` + (inPersonText()?`: ${inPersonText()}.`:".");
+      : `${n} player${n>1?"s":""} registered. Bring ${amt} in cash or check to an in-person sign-up` + (inPersonText()?`: ${inPersonText()}.`:".") + " Make checks payable to Johnny Cake Park Foundation.";
     $("#pay-link").hidden=true; $("#pay-retry").hidden=true; $("#pay-wait").hidden=true;
     $("#pay-box").hidden = !(pay==="card" && LIVE);
     if(pay==="card" && LIVE){ $("#pay-wait").hidden=false; }   // checkout opens once the save is confirmed
