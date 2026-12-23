@@ -978,10 +978,13 @@ body>header::after{z-index:1}
     const nextSeason = SPORT==="basketball" ? `${ny}–${String(ny+1).slice(2)}` : String(ny);
     const t = TEXT.title.replace(/^\S+/, nextSeason);
     document.title = t; $("#hdr-title").textContent = t;
-    const msg = `${ACTIVE.name} sign-ups open ${longDate(STATUS_NOW.nextOpen)}. Leave your email and we'll send you a reminder that morning.`;
+    const soon = STATUS_NOW.nextOpen - NOW < 60*864e5;   // within two months of opening: "aren't open yet" rather than "closed"
+    const ip = inPersonText();
+    const msg = `${ACTIVE.name} sign-ups open ${longDate(STATUS_NOW.nextOpen)}. Leave your email and we'll send you a reminder that morning.` +
+      (ip ? ` In-person sign-ups (cash or check): ${ip}.` : "");
     if(LIVE || PREVIEW_LIVE){
       $("#view-parent").hidden=true; $("#closed-card").hidden=false; $("#tabs").hidden=true;
-      $("#closed-title").textContent = `${ACTIVE.name} sign-ups are closed`;
+      $("#closed-title").textContent = soon ? `${ACTIVE.name} sign-ups aren't open yet` : `${ACTIVE.name} sign-ups are closed`;
       $("#closed-msg").textContent = msg; $("#closed-remind").href = REMINDER_URL;
     } else {
       $("#demo-banner").insertAdjacentHTML("beforeend", ` <strong>Live, this form is closed right now:</strong> ${esc(msg)} The form is shown anyway so you can review it.`);
