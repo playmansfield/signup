@@ -392,7 +392,7 @@ body>header::after{z-index:1}
   // baseball uses April 30 of the season year, basketball the most recent August 31; the season year follows today's date.
   const SIBLING_DISCOUNTS = { baseball: 10, basketball: 0 };   // $ off each additional child in the same family, per sport
   // Reminder sign-up page, linked from the "closed" message.
-  const REMINDER_URL = "https://reminders.playmansfield.com";
+  const REMINDER_URL = "https://playmansfield.com/reminders";
   // When each form is open, in Central time no matter where the visitor is.
   //   Baseball & Softball: 12:00 AM Jan 1 until 12:30 AM on the Monday after the
   //   second-to-last Sunday in February.
@@ -470,7 +470,7 @@ body>header::after{z-index:1}
   const HASH = location.hash.slice(1);
   const PREVIEW_LIVE = !SUBMIT_URL && /-today$/.test(HASH);   // preview only: show what parents see today
   const HSPORT = HASH.replace(/-today$/,"");
-  const SPORT = (HSPORT==="baseball"||HSPORT==="basketball") ? HSPORT : FORM_SPORT;
+  const SPORT = (!SUBMIT_URL && (HSPORT==="baseball"||HSPORT==="basketball")) ? HSPORT : FORM_SPORT;   // #basketball preview only in demo mode
   // Age cutoffs (they roll forward by themselves; sign-ups Sept–Dec count toward next spring):
   //   baseball, 4U Bambino, 6U Tee Ball: age on April 30 of the season year
   //   softball divisions (cutoff:"softball"): age on August 31 of the year before the season
