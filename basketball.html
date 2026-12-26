@@ -581,7 +581,9 @@ body>header::after{z-index:1}
       const fits = known ? all.filter(d=>eligible(d,p)) : [];
       const own = fits.filter(d=>ownDivision(d,p));
       let picked = "";
-      if(known && !p.divs[pr.id] && own.length===1 && !betweenDivisions(p) && !(p.skipAuto||{})[pr.id]){ p.divs[pr.id]=own[0].id; picked=own[0].name; }
+      p.autoDiv = p.autoDiv || {};
+      if(p.divs[pr.id] && p.divs[pr.id]===p.autoDiv[pr.id]) p.divs[pr.id]="";   // our own earlier pick: decide again with the new details
+      if(known && !p.divs[pr.id] && own.length===1 && !betweenDivisions(p) && !(p.skipAuto||{})[pr.id]){ p.divs[pr.id]=own[0].id; p.autoDiv[pr.id]=own[0].id; picked=own[0].name; } else if(!p.divs[pr.id]) delete p.autoDiv[pr.id];
       const shown = fits.length ? fits : all;
       const note = picked || (known && own.length===1 && p.divs[pr.id]===own[0].id)
         ? `<p class="div-pick">${esc(own[0].name)} is ${p.first?esc(p.first.trim())+"’s":"your child’s"} age group${fits.length>1?". Tap another to play up.":"."}</p>`
@@ -637,7 +639,7 @@ body>header::after{z-index:1}
   function dobPart(p,s){ if(p.dobParts) return p.dobParts[s]||""; if(!p.dob) return ""; const [Y,M,D]=p.dob.split("-"); return {m:M,d:D,y:Y}[s]; }
   function onField(t){
     const i=t.dataset.i; if(i===undefined) return;
-    if(t.dataset.prog){ players[i].divs[t.dataset.prog]=t.value; if(!t.value){ players[i].skipAuto=players[i].skipAuto||{}; players[i].skipAuto[t.dataset.prog]=1; } renderFees(); return; }
+    if(t.dataset.prog){ players[i].divs[t.dataset.prog]=t.value; if(players[i].autoDiv) delete players[i].autoDiv[t.dataset.prog]; if(!t.value){ players[i].skipAuto=players[i].skipAuto||{}; players[i].skipAuto[t.dataset.prog]=1; } renderFees(); return; }
     if(t.dataset.dobpart){
       const P=players[i]; P.dobParts=P.dobParts||{m:dobPart(P,"m"),d:dobPart(P,"d"),y:dobPart(P,"y")}; P.dobParts[t.dataset.dobpart]=t.value;
       const r=parseDob(P.dobParts.m,P.dobParts.d,P.dobParts.y), nd=(r==="bad"?"":r); P.dobBad=(r==="bad");
