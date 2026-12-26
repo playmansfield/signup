@@ -673,6 +673,10 @@ body>header::after{z-index:1}
   });
   const g2Who=()=>{ $("#g2-vol-who").textContent=$("#g2-name").value.trim()||"The second parent"; };
   $("#g2-name").addEventListener("input",g2Who);
+  // The coach's name follows the parent's name until someone types in the coach name box (e.g. a full legal name)
+  const follow=(from,to)=>{ const t=$(to); t.addEventListener("input",()=>{ t.dataset.typed="1"; });
+    from.forEach(id=>$(id).addEventListener("input",()=>{ if(!t.dataset.typed) t.value=from.map(x=>$(x).value.trim()).filter(Boolean).join(" "); })); };
+  follow(["#g-first","#g-last"],"#vol-name"); follow(["#g2-name"],"#vol2-name");
   $("#g-volunteer").addEventListener("change",()=>{
     const on=$("#g-volunteer").checked; $("#vol-box").hidden=!on;
     if(on && !$("#vol-name").value.trim()) $("#vol-name").value=[$("#g-first").value.trim(),$("#g-last").value.trim()].filter(Boolean).join(" ");
