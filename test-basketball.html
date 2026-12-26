@@ -181,6 +181,18 @@ body>header::before{content:"";position:absolute;inset:0;background:rgba(158,52,
 body>header>*{position:relative;z-index:1}
 body>header::after{z-index:1}
 .jc-top{position:relative;z-index:2}
+/* Phones: a compact header so the first question shows without scrolling */
+@media (max-width:560px){
+  body>header.board{padding:10px 0 6px !important}
+  body>header.board .eyebrow{display:none}
+  body>header.board h1{font-size:24px;line-height:1.1}
+  body>header.board p{font-size:14px;line-height:1.35}
+  .steps{gap:4px;margin-bottom:12px}
+  .steps li{font-size:12px;padding:3px 8px}
+  main.wrap .card{padding:16px 14px}
+  .div-pick{font-size:13px;color:var(--muted);margin:-4px 0 8px}
+}
+.div-pick{font-size:14px;color:var(--muted);margin:-4px 0 8px}
 </style>
 <meta name="robots" content="noindex,nofollow">
 </head>
@@ -553,13 +565,25 @@ body>header::after{z-index:1}
   // so the birth date picker isn't rebuilt while a parent is using it.
   function progsHtml(p,i){
     return openProgs().map(pr=>{
-      const opts = DIVISIONS.filter(d=>d.prog===pr.id).map(d=>{
+      // Once birth date and boy/girl are in, show only the divisions this child can play in,
+      // and pick their own age group for them (they can still choose to play up)
+      const all = DIVISIONS.filter(d=>d.prog===pr.id);
+      const known = !!p.dob && !p.dobBad && !!p.gender;
+      const fits = known ? all.filter(d=>eligible(d,p)) : [];
+      const own = fits.filter(d=>ownDivision(d,p));
+      let picked = "";
+      if(known && !p.divs[pr.id] && own.length===1 && !betweenDivisions(p) && !(p.skipAuto||{})[pr.id]){ p.divs[pr.id]=own[0].id; picked=own[0].name; }
+      const shown = fits.length ? fits : all;
+      const note = picked || (known && own.length===1 && p.divs[pr.id]===own[0].id)
+        ? `<p class="div-pick">${esc(own[0].name)} is ${p.first?esc(p.first.trim())+"’s":"your child’s"} age group${fits.length>1?". Tap another to play up.":"."}</p>`
+        : (known && fits.length>1 ? `<p class="div-pick">Choose one:</p>` : "");
+      const opts = shown.map(d=>{
         const ok=eligible(d,p);
         const sub = (d.rule==="age" ? `Ages ${d.min}–${d.max}`+(d.gender? " · "+d.gender+"s":"") : (d.gender? d.gender+"s":"Coed")) + (playsUp(d,p) ? " · Playing up" : "");
         return `<label class="div-opt"><input type="radio" name="div-${pr.id}-${i}" value="${d.id}" ${p.divs[pr.id]===d.id?"checked":""} ${ok?"":"disabled"} data-i="${i}" data-prog="${pr.id}"><span><b>${d.name}</b><small>${sub} · ${money(d.fee != null ? d.fee : pr.fee)}</small></span></label>`;
       }).join("");
       const none = `<label class="div-opt"><input type="radio" name="div-${pr.id}-${i}" value="" ${!p.divs[pr.id]?"checked":""} data-i="${i}" data-prog="${pr.id}"><span><b>Not playing</b><small>Skip this sport</small></span></label>`;
-      return `<div class="prog"><h4>Division</h4><div class="divs" role="radiogroup" aria-label="Division for child ${i+1}">${openProgs().length>1?none:""}${opts}</div></div>`;
+      return `<div class="prog"><h4>Division</h4>${note}<div class="divs" role="radiogroup" aria-label="Division for child ${i+1}">${openProgs().length>1?none:""}${opts}</div></div>`;
     }).join("");
   }
   function ageNoteText(p){
@@ -604,7 +628,7 @@ body>header::after{z-index:1}
   function dobPart(p,s){ if(p.dobParts) return p.dobParts[s]||""; if(!p.dob) return ""; const [Y,M,D]=p.dob.split("-"); return {m:M,d:D,y:Y}[s]; }
   function onField(t){
     const i=t.dataset.i; if(i===undefined) return;
-    if(t.dataset.prog){ players[i].divs[t.dataset.prog]=t.value; renderFees(); return; }
+    if(t.dataset.prog){ players[i].divs[t.dataset.prog]=t.value; if(!t.value){ players[i].skipAuto=players[i].skipAuto||{}; players[i].skipAuto[t.dataset.prog]=1; } renderFees(); return; }
     if(t.dataset.dobpart){
       const P=players[i]; P.dobParts=P.dobParts||{m:dobPart(P,"m"),d:dobPart(P,"d"),y:dobPart(P,"y")}; P.dobParts[t.dataset.dobpart]=t.value;
       const r=parseDob(P.dobParts.m,P.dobParts.d,P.dobParts.y), nd=(r==="bad"?"":r); P.dobBad=(r==="bad");
