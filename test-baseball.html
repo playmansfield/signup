@@ -465,7 +465,7 @@ body>header::after{z-index:1}
   // "Play up": a child may also choose the next division above their own.
   // Each division lists the divisions a child can play up from.
   const PLAY_UP_FROM = {
-    // No playing up out of 4U Bambino or 6U Tee Ball.
+    // No playing up out of 4U Bambino. 6U Tee Ball can play up to 8U only within a year of 8U age (see playsUp).
     "10U-BB":["8U-BB","8U-SB"], "10U-SB":["8U-BB","8U-SB"], "12U-BB":["10U-BB","10U-SB"], "12U-SB":["10U-BB","10U-SB"],
     "14U-BB":["12U-BB","12U-SB"], "14U-SB":["12U-BB","12U-SB"],
     "BK-B12":["BK-45"], "BK-G12":["BK-45"], "BK-B34":["BK-B12"], "BK-G34":["BK-G12"], "BK-B56":["BK-B34"], "BK-G56":["BK-G34"]
@@ -542,6 +542,9 @@ body>header::after{z-index:1}
   // Playing up: the child fits a division just below this one (and its boys/girls group, if it has one)
   function playsUp(d,p){
     if(ownDivision(d,p)) return false;
+    // Tee Ball players may play up to 8U Baseball or 8U Softball if they're within one year of that division's age:
+    // 6 on April 30 for 8U Baseball, 6 on the August 31 before for 8U Softball (board, December 25, 2026)
+    if((d.id==="8U-BB"||d.id==="8U-SB") && (!d.gender || d.gender===p.gender) && ownDivision(divById("6U-TB"),p) && ageOn(p.dob,cutoffFor(d))===d.min-1) return true;
     const from=PLAY_UP_FROM[d.id]||[];
     return from.some(id=>ownDivision(divById(id),p)) && (!d.gender || d.gender===p.gender);
   }
