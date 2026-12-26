@@ -445,7 +445,7 @@ body>header::after{z-index:1}
   ];
   const DIVISIONS = [
     {id:"4U-TB",  prog:"baseball", name:"4U Bambino",   rule:"age",   min:3,  max:4, cutoff:"bambino", fee:20, noSiblingDiscount:true},
-    {id:"6U-TB",  prog:"baseball", name:"6U Tee Ball",  rule:"age",   min:5,  max:6},
+    {id:"6U-TB",  prog:"baseball", name:"6U Tee Ball",  rule:"age",   min:5,  max:6, teeball:true},   // coed: 5 by April 30, and 6 or younger on the August 31 before
     {id:"8U-BB",  prog:"baseball", name:"8U Baseball",  rule:"age",   min:7,  max:8, gender:"Boy"},
     {id:"8U-SB", cutoff:"softball",  prog:"baseball", name:"8U Softball",  rule:"age",   min:7,  max:8, gender:"Girl"},
     {id:"10U-BB", prog:"baseball", name:"10U Baseball", rule:"age",   min:9,  max:10, gender:"Boy"},
@@ -514,7 +514,7 @@ body>header::after{z-index:1}
   const feeOf = x => (x.d && x.d.fee != null) ? x.d.fee : x.prog.fee;   // a division can have its own fee (4U Bambino)
   const TEXT = {
     baseball:{title:`${SEASONS.baseball} Baseball & Softball Registration`, sub:"Bambino, Tee Ball, Baseball and Softball. One form for every child in the family.",
-      lede:`Add each child, then choose their division. Baseball and Tee Ball go by age on <b>${CUTOFF_LABEL}</b>; softball by age on <b>${SB_CUTOFF_LABEL}</b>; 4U Bambino by age 3 or 4 on <b>${MIN_AGE_LABEL}</b>.`, sports:"baseball, softball and T-ball"},
+      lede:`Add each child, then choose their division. 8U–14U Baseball goes by age on <b>${CUTOFF_LABEL}</b> and Softball by age on <b>${SB_CUTOFF_LABEL}</b>. 6U Tee Ball (boys and girls): 5 by <b>${CUTOFF_LABEL}</b> and 6 or younger on <b>${SB_CUTOFF_LABEL}</b>. 4U Bambino: 3 or 4 on <b>${MIN_AGE_LABEL}</b>.`, sports:"baseball, softball and T-ball"},
     basketball:{title:`${SEASONS.basketball} Basketball Registration`, sub:"Coed ages 4–5, then boys and girls through 6th grade. One form for every child in the family.",
       lede:`Add each child, then choose their division. The coed 4–5 group goes by age on <b>${CUTOFF_LABEL}</b>. Other divisions go by school grade this school year.`, sports:"basketball"}
   }[SPORT];
@@ -533,6 +533,7 @@ body>header::after{z-index:1}
     return a;
   }
   function ownDivision(d,p){
+    if(d.teeball){ if(tooYoung(p)) return false; const lo=ageOn(p.dob,CUTOFF), hi=ageOn(p.dob,SB_CUTOFF); return lo!==null && hi!==null && lo>=d.min && hi<=d.max; }
     if(d.rule==="age"){ if(tooYoung(p)) return false; const a=ageOn(p.dob, cutoffFor(d)); return a!==null && a>=d.min && a<=d.max && (!d.gender || d.gender===p.gender); }
     if(p.grade===""||p.grade==null) return false;
     const g=+p.grade; if(g<d.min||g>d.max) return false;
@@ -544,12 +545,10 @@ body>header::after{z-index:1}
     const from=PLAY_UP_FROM[d.id]||[];
     return from.some(id=>ownDivision(divById(id),p)) && (!d.gender || d.gender===p.gender);
   }
-  // Tee Ball goes by age on April 30 and softball by age on the August 31 before, so girls who turn 7 between those dates
-  // are too old for 6U Tee Ball and too young for 8U Softball. They may choose either one (board decision, December 2026).
-  const BETWEEN_CHOICES = ["6U-TB","8U-SB"];
-  function betweenDivisions(p){
-    return SPORT==="baseball" && p.gender==="Girl" && !!p.dob && !p.dobBad && ageOn(p.dob,CUTOFF)>=7 && ageOn(p.dob,SB_CUTOFF)<=6;
-  }
+  // Tee Ball (coed) runs up to the August 31 date, so girls born between August 31 and April 30 now fit Tee Ball
+  // and no longer need a choice of Tee Ball or 8U Softball (board, December 25, 2026). Kept for the code below.
+  const BETWEEN_CHOICES = [];
+  function betweenDivisions(p){ return false; }
   function eligible(d,p){ return ownDivision(d,p) || playsUp(d,p) || (BETWEEN_CHOICES.includes(d.id) && betweenDivisions(p)); }
   const blankPlayer = () => ({first:"",last:"",dob:"",gender:"",grade:"",shirt:"",req:"",j1:"",j2:"",j3:"",med:"",medNone:false,divs:{}});
 
@@ -597,7 +596,7 @@ body>header::after{z-index:1}
     if(age===null) return "Enter a birth date to see age-based divisions.";
     if(tooYoung(p)) return `Players must turn ${MIN_AGE} on or before ${MIN_AGE_LABEL} to sign up this season.`;
     const sbAge = ageOn(p.dob,SB_CUTOFF);
-    const sb = SPORT==="baseball" && p.gender!=="Boy" && sbAge>=5 ? ` Softball: age ${ageOn(p.dob,SB_CUTOFF)} on ${SB_CUTOFF_LABEL}.` : "";
+    const sb = SPORT==="baseball" && sbAge>=4 && (p.gender!=="Boy" || sbAge<=6) ? ` Age ${sbAge} on ${SB_CUTOFF_LABEL} (used for softball and Tee Ball).` : "";
     const bam = SPORT==="baseball" && age===5 && ageOn(p.dob,MIN_AGE_DATE)===4 ? ` Bambino: age 4 on ${MIN_AGE_LABEL}, so 4U Bambino is still allowed.` : "";
     if(betweenDivisions(p)) return `Age ${age} on ${CUTOFF_LABEL}.${sb} Her birthday falls between the Tee Ball and softball age dates, so you can choose 6U Tee Ball or 8U Softball.`;
     return `Age ${age} on ${CUTOFF_LABEL}.${bam}${sb} Divisions marked “Playing up” are one level above your child’s own.`;
