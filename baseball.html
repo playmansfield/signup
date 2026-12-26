@@ -472,7 +472,7 @@ body>header::after{z-index:1}
   // "Play up": a child may also choose the next division above their own.
   // Each division lists the divisions a child can play up from.
   const PLAY_UP_FROM = {
-    // No playing up out of 4U Bambino. 6U Tee Ball can play up to 8U only within a year of 8U age (see playsUp).
+    // No playing up out of 4U Bambino or 6U Tee Ball (Tee Ball players within a year of 8U get 8U as a choice: see eitherDivision).
     "10U-BB":["8U-BB","8U-SB"], "10U-SB":["8U-BB","8U-SB"], "12U-BB":["10U-BB","10U-SB"], "12U-SB":["10U-BB","10U-SB"],
     "14U-BB":["12U-BB","12U-SB"], "14U-SB":["12U-BB","12U-SB"],
     "BK-B12":["BK-45"], "BK-G12":["BK-45"], "BK-B34":["BK-B12"], "BK-G34":["BK-G12"], "BK-B56":["BK-B34"], "BK-G56":["BK-G34"]
@@ -549,9 +549,6 @@ body>header::after{z-index:1}
   // Playing up: the child fits a division just below this one (and its boys/girls group, if it has one)
   function playsUp(d,p){
     if(ownDivision(d,p)) return false;
-    // Tee Ball players may play up to 8U Baseball or 8U Softball if they're within one year of that division's age:
-    // 6 on April 30 for 8U Baseball, 6 on the August 31 before for 8U Softball (board, December 25, 2026)
-    if((d.id==="8U-BB"||d.id==="8U-SB") && (!d.gender || d.gender===p.gender) && ownDivision(divById("6U-TB"),p) && ageOn(p.dob,cutoffFor(d))===d.min-1) return true;
     const from=PLAY_UP_FROM[d.id]||[];
     return from.some(id=>ownDivision(divById(id),p)) && (!d.gender || d.gender===p.gender);
   }
@@ -559,7 +556,13 @@ body>header::after{z-index:1}
   // and no longer need a choice of Tee Ball or 8U Softball (board, December 25, 2026). Kept for the code below.
   const BETWEEN_CHOICES = [];
   function betweenDivisions(p){ return false; }
-  function eligible(d,p){ return ownDivision(d,p) || playsUp(d,p) || (BETWEEN_CHOICES.includes(d.id) && betweenDivisions(p)); }
+  // Tee Ball players within one year of 8U age (6 on April 30 for 8U Baseball, 6 on the August 31 before for 8U Softball)
+  // may choose Tee Ball or 8U. Neither is picked for them and neither counts as playing up (board, December 25, 2026).
+  function eitherDivision(d,p){
+    return (d.id==="8U-BB"||d.id==="8U-SB") && (!d.gender || d.gender===p.gender) && !!p.dob && !p.dobBad
+      && ownDivision(divById("6U-TB"),p) && ageOn(p.dob,cutoffFor(d))===d.min-1;
+  }
+  function eligible(d,p){ return ownDivision(d,p) || eitherDivision(d,p) || playsUp(d,p) || (BETWEEN_CHOICES.includes(d.id) && betweenDivisions(p)); }
   const blankPlayer = () => ({first:"",last:"",dob:"",gender:"",grade:"",shirt:"",req:"",j1:"",j2:"",j3:"",med:"",medNone:false,divs:{}});
 
   // ---- Example family (demo only) ----
@@ -585,7 +588,7 @@ body>header::after{z-index:1}
       const all = DIVISIONS.filter(d=>d.prog===pr.id);
       const known = !!p.dob && !p.dobBad && !!p.gender;
       const fits = known ? all.filter(d=>eligible(d,p)) : [];
-      const own = fits.filter(d=>ownDivision(d,p));
+      const own = fits.filter(d=>ownDivision(d,p) || eitherDivision(d,p));
       let picked = "";
       p.autoDiv = p.autoDiv || {};
       if(p.divs[pr.id] && p.divs[pr.id]===p.autoDiv[pr.id]) p.divs[pr.id]="";   // our own earlier pick: decide again with the new details
