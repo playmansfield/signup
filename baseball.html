@@ -781,7 +781,8 @@ body>header::after{z-index:1}
       +(f.disc?`<tr><td colspan="3">Sibling discount</td><td class="num">−${money(f.disc)}</td></tr>`:"")
       +(f.multi?`<tr><td colspan="3">Multi-sport discount</td><td class="num">−${money(f.multi)}</td></tr>`:"")
       +`<tr><td colspan="3"><b>Total</b></td><td class="num"><b>${money(f.total)}</b></td></tr></tbody></table></div>`
-      +`<p class="hint">Parent: ${esc($("#g-first").value)} ${esc($("#g-last").value)} · ${esc($("#g-email").value)} · Signed by ${esc($("#w-sign").value)}</p>`;
+      +`<p class="hint">Parent: ${esc($("#g-first").value)} ${esc($("#g-last").value)} · ${esc($("#g-email").value)} · Signed by ${esc($("#w-sign").value)}</p>`
+      +(vols().length?`<p class="hint">Coaching/volunteering: ${vols().map(x=>esc(x.name)+" ("+esc(x.role)+")").join("; ")}</p>`:"");
   }
 
   // ---- Build the record sent to Google Sheets ----
